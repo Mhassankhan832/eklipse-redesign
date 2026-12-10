@@ -10,10 +10,10 @@ import {
   type ReactNode,
 } from "react";
 
-// Reduced-motion tiers (DESIGN_SYSTEM §14 + accessible-animation skill):
-// tier 1 (reduce) — all scroll choreography, marquee, parallax and the 3D
-// disc become static; tier 2 (no-preference) — full experience.
-// One hook + one provider; components never check the media query ad hoc.
+// Reduced-motion tiers (DESIGN_SYSTEM.md §5 + accessible-animation skill):
+// tier 1 (reduced) — parallax, marquee, Lenis and kinetic words render
+// static; tier 2 (full) — the complete experience. One hook + one provider;
+// components never check the media query ad hoc.
 const QUERY = "(prefers-reduced-motion: reduce)";
 
 const MotionContext = createContext<{
@@ -44,8 +44,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
   const reduced = userOverride ?? osReduced;
 
   useEffect(() => {
-    document.documentElement.dataset.motion =
-      reduced ? "reduced" : "full";
+    document.documentElement.dataset.motion = reduced ? "reduced" : "full";
   }, [reduced]);
 
   const toggleOverride = useCallback(() => {

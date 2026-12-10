@@ -41,21 +41,30 @@ export function summarize(p: {
   featuredImage: FeaturedImage | null;
   author: string;
 }): PostSummary {
+  // Image URLs are deliberately blanked here: the live URLs come from the
+  // image map (imageFor), never from posts.json — the Waldorf featuredImage
+  // still carries the old pool-file URL (20453463), which must never reach
+  // rendered HTML or the client bundle. Dimensions + alt are kept for
+  // next/image sizing and alt fallbacks.
+  const featuredImage = p.featuredImage
+    ? { ...p.featuredImage, source_url: "", full_url: "" }
+    : null;
   return {
     slug: p.slug,
     title: p.title,
     excerpt: p.excerpt,
     date: p.date,
     categories: p.categories,
-    featuredImage: p.featuredImage,
+    featuredImage,
     author: p.author,
   };
 }
 
 /**
  * Featured image for a post. Local public/images/ file by default;
- * when NEXT_PUBLIC_IMAGE_MODE=remote (Vercel preview without binary assets
- * in the repo) the same file is served from the live site's media library.
+ * when NEXT_PUBLIC_IMAGE_MODE=remote (deploy without binary assets in
+ * the repo) the same file is served from the live site's media library
+ * (Waldorf: the Pexels tower photo, never the old pool file).
  */
 export function getImageMap(): Record<string, { image: string; full: string }> {
   return process.env.NEXT_PUBLIC_IMAGE_MODE === "remote"
@@ -147,7 +156,7 @@ const FEATURED_LIVE: Record<string, LiveCategorySlug> = {
   "waldorf-astoria-rabat": "lifestyle",
 };
 
-/** Provisional 16 -> 4 live-category mapping (from the v1 backup). */
+/** 16 → 4 live-category mapping. */
 export function mapPostToLiveCategory(post: {
   slug: string;
   categories: ApiCategory[];

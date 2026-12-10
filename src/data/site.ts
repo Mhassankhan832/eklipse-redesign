@@ -1,5 +1,5 @@
-// Single site config — the magicuidesign / Naresh-Khatri pattern:
-// one file owns nav, categories, socials and featured editorial order.
+// Single site config — one file owns nav, categories, socials and
+// featured editorial order.
 export const SITE_URL = "https://eklipsemagazine.fr";
 export const SITE_NAME = "Eklipse Magazine";
 export const CONTACT_EMAIL = "info@eklipsemagazine.fr";
@@ -46,14 +46,6 @@ export interface LiveCategory {
   introEn: string;
 }
 
-/**
- * Provisional 16 → 4 mapping (from the v1 backup, reference only).
- * The owner has NOT yet decided the live reassignment.
- * Rules: featured blogs map by topic; Beauty demo posts -> Beauté;
- * Fashion / Fashion Week / Mode -> In&Out; Culture / Voyage / Traveling /
- * Lifestyle / Motherhood -> Lifestyle; Cooking / Food -> Gastronomie.
- * "Popular" is a tag-like bucket, filed under the post's other category.
- */
 export const LIVE_CATEGORIES: LiveCategory[] = [
   {
     slug: "beaute",

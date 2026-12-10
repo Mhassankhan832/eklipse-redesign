@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { altFor } from "@/lib/alt-overrides";
 import {
   excerptText,
   formatDate,
@@ -8,75 +9,60 @@ import {
   stripTitleTags,
   type PostSummary,
 } from "@/lib/post-utils";
-import { FEATURED_TITLE_EN } from "@/data/site";
-import { altFor } from "@/lib/alt-overrides";
+import { categoryName, getLiveCategory } from "@/lib/content";
 
-export function categoryLabel(post: PostSummary, lang: "fr" | "en"): string {
-  const slug = mapPostToLiveCategory(post);
-  const names: Record<string, { fr: string; en: string }> = {
-    beaute: { fr: "Beauté", en: "Beauty" },
-    gastronomie: { fr: "Gastronomie", en: "Gourmet" },
-    lifestyle: { fr: "Lifestyle", en: "Lifestyle" },
-    "in-out": { fr: "In&Out", en: "In&Out" },
-  };
-  return names[slug][lang];
-}
-
-export function displayTitle(post: PostSummary, lang: "fr" | "en"): string {
-  if (lang === "en") return FEATURED_TITLE_EN[post.slug] ?? stripTitleTags(post.title);
-  return stripTitleTags(post.title);
-}
-
-export default function ArticleCard({
+/** One uniform editorial card. Meta order everywhere:
+ * category — date / title / deck. */
+export function ArticleCard({
   post,
-  lang,
-  index = 0,
-  large = false,
+  lang = "fr",
+  priority = false,
+  imageRatio = "3/2",
 }: {
   post: PostSummary;
-  lang: "fr" | "en";
-  index?: number;
-  large?: boolean;
+  lang?: "en" | "fr";
+  priority?: boolean;
+  imageRatio?: "3/2" | "16/10";
 }) {
-  const img = post.featuredImage;
+  const live = mapPostToLiveCategory(post);
+  const cat = getLiveCategory(live);
+  const title = stripTitleTags(post.title);
+  const img = imageFor(post.slug);
+  const alt = altFor(post.slug, post.featuredImage?.alt ?? title);
+  const w = post.featuredImage?.width ?? 768;
+  const h = post.featuredImage?.height ?? 512;
   return (
-    <article className="group">
-      <Link
-        href={`/${post.slug}/`}
-        className="block"
-        aria-label={displayTitle(post, lang)}
-      >
-        <div
-          className={`relative overflow-hidden border border-hairline ${
-            large ? "aspect-[16/10]" : "aspect-[3/2]"
+    <article className="group flex flex-col">
+      <Link href={`/${post.slug}/`} className="block overflow-hidden" aria-label={title}>
+        <Image
+          src={img}
+          alt={alt}
+          width={w}
+          height={h}
+          priority={priority}
+          sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+          className={`w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${
+            imageRatio === "16/10" ? "aspect-[16/10]" : "aspect-[3/2]"
           }`}
-        >
-          <Image
-            src={imageFor(post.slug)}
-            alt={altFor(post.slug, img?.alt || displayTitle(post, lang))}
-            width={img?.width ?? 768}
-            height={img?.height ?? 512}
-            sizes={large ? "(max-width: 1024px) 100vw, 66vw" : "(max-width: 768px) 100vw, 33vw"}
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-          />
-        </div>
-        <p className="mt-4 text-xs font-semibold tracking-[0.25em] text-accent uppercase">
-          {categoryLabel(post, lang)} — {formatDate(post.date, lang)}
-        </p>
-        <h3
-          className={`font-display mt-2 leading-tight font-bold group-hover:text-accent ${
-            large ? "text-3xl sm:text-4xl" : "text-xl sm:text-2xl"
-          }`}
-        >
-          <span className="mr-2 text-muted/60">{String(index + 1).padStart(2, "0")}</span>
-          {displayTitle(post, lang)}
-        </h3>
-        {excerptText(post, large ? 28 : 20) ? (
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-            {excerptText(post, large ? 28 : 20)}
-          </p>
-        ) : null}
+        />
       </Link>
+      <div className="flex flex-1 flex-col pt-4">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+          {cat ? categoryName(cat, lang) : live}
+          <span className="mx-2 font-normal normal-case tracking-normal text-muted">—</span>
+          <span className="font-normal normal-case tracking-normal text-muted">
+            {formatDate(post.date, lang)}
+          </span>
+        </p>
+        <h3 className="pt-2 font-serif text-xl leading-snug font-bold text-ink">
+          <Link href={`/${post.slug}/`} className="link-sweep">
+            {title}
+          </Link>
+        </h3>
+        <p className="pt-2 text-[0.9375rem] leading-relaxed text-muted">
+          {excerptText(post, 22)}
+        </p>
+      </div>
     </article>
   );
 }

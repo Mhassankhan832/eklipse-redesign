@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ArticleCard } from "@/components/article/article-card";
+import { CategoryGrid } from "@/components/article/category-grid";
+import { Newsletter } from "@/components/home/newsletter";
 import {
   allPosts,
+  categoryName,
   getLiveCategory,
   getPostsByCategory,
   summarize,
 } from "@/lib/content";
-import { LIVE_CATEGORIES, SITE_URL } from "@/data/site";
-import CategoryGrid from "./category-grid";
+import { LIVE_CATEGORIES, SITE_URL, type LiveCategorySlug } from "@/data/site";
 
 export function generateStaticParams() {
   return LIVE_CATEGORIES.map((c) => ({ slug: c.slug }));
 }
-
-// Unknown category slugs must answer a real HTTP 404.
-export const dynamicParams = false;
 
 export async function generateMetadata({
   params,
@@ -24,22 +24,15 @@ export async function generateMetadata({
   const { slug } = await params;
   const cat = getLiveCategory(slug);
   if (!cat) return {};
-  const count = getPostsByCategory(allPosts, cat.slug).length;
+  const title = `${cat.nameFr} — Eklipse Magazine`;
   return {
-    title: `${cat.nameFr} — ${count} articles`,
+    title,
     description: cat.introFr,
-    alternates: { canonical: `${SITE_URL}/category/${cat.slug}/` },
-    openGraph: {
-      title: `${cat.nameFr} — Eklipse Magazine`,
-      description: cat.introFr,
-      url: `${SITE_URL}/category/${cat.slug}/`,
-    },
+    alternates: { canonical: `${SITE_URL}/category/${slug}/` },
+    openGraph: { title, description: cat.introFr, url: `${SITE_URL}/category/${slug}/` },
   };
 }
 
-// v3 category page — full redesign: hero band (kicker, giant serif name,
-// intro, hairline rule, lead line) → lead story large → uniform 3-col grid
-// (flush alignment, same meta order everywhere) → load more.
 export default async function CategoryPage({
   params,
 }: {
@@ -48,32 +41,39 @@ export default async function CategoryPage({
   const { slug } = await params;
   const cat = getLiveCategory(slug);
   if (!cat) notFound();
-  const posts = getPostsByCategory(allPosts, cat.slug);
-  const [first] = posts;
+  const posts = getPostsByCategory(allPosts, slug as LiveCategorySlug);
+  const [lead, ...rest] = posts;
+  const count = posts.length;
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10 lg:py-24">
-      <header className="border-b border-hairline pb-10">
-        <p className="text-xs font-semibold tracking-[0.25em] text-accent uppercase">
-          Rubrique — {posts.length} articles
-        </p>
-        <h1 className="font-display mt-4 text-5xl leading-none font-bold text-ink sm:text-7xl">
-          {cat.nameFr}
-        </h1>
-        <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-          {cat.introFr}
-        </p>
-        {first && (
-          <p className="mt-6 text-sm text-muted">
-            <span className="mr-2 inline-block size-2 rounded-full bg-accent" aria-hidden="true" />
-            À la une :{" "}
-            <a href={`/${first.slug}/`} className="font-semibold text-ink underline-offset-4 hover:text-accent hover:underline">
-              {first.title.replace(/<[^>]+>/g, "")}
-            </a>
+    <>
+      <div className="mx-auto max-w-7xl px-6 pt-12 lg:px-10 lg:pt-16">
+        {/* Hero band */}
+        <header className="border-b border-hairline pb-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">
+            Rubrique — {count} articles
           </p>
+          <h1 className="mt-4 font-serif text-5xl leading-none font-bold text-ink lg:text-7xl">
+            {categoryName(cat, "fr")}
+          </h1>
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
+            {cat.introFr}
+          </p>
+        </header>
+
+        {/* Lead story large */}
+        {lead && (
+          <div className="mt-10">
+            <ArticleCard post={summarize(lead)} imageRatio="16/10" />
+          </div>
         )}
-      </header>
-      <CategoryGrid posts={posts.map(summarize)} />
-    </div>
+
+        {/* Uniform 3-col grid, Load More 9 at a time */}
+        <CategoryGrid posts={rest.map(summarize)} />
+      </div>
+      <div className="mt-20">
+        <Newsletter />
+      </div>
+    </>
   );
 }

@@ -1,7 +1,7 @@
-// Typed content pipeline — the timlrx/tailwind-nextjs-starter-blog pattern:
-// content/*.json typed once here; layouts consume these helpers only.
-// Pure helpers (plainText, imageFor, mapPostToLiveCategory, …) live in
-// post-utils.ts so client components can use them without bundling the JSON.
+// Typed content pipeline: content/*.json typed once here; layouts consume
+// these helpers only. Pure helpers (plainText, imageFor,
+// mapPostToLiveCategory, …) live in post-utils.ts so client components can
+// use them without bundling the JSON.
 import postsData from "../../content/posts.json";
 import pagesData from "../../content/pages.json";
 import { FEATURED_POSTS } from "../data/featured";
@@ -31,6 +31,7 @@ import {
   type FeaturedImage,
   type PostSummary,
 } from "./post-utils";
+import { REMOTE_IMAGE_MAP } from "./image-map-remote";
 import { altFor } from "./alt-overrides";
 
 export interface Post {
@@ -80,17 +81,20 @@ export function getAllSlugs(): string[] {
   return allPosts.map((p) => p.slug);
 }
 
-/** Slim search index for the header modal — titles/excerpts/categories only
- * (28 KB), so the client bundle never carries the 1.5 MB posts.json bodies.
+/** Slim search index for the header modal — titles/excerpts/categories only,
+ * so the client bundle never carries the 1.5 MB posts.json bodies.
+ * Featured-image URLs are stripped too (the modal shows no images, and the
+ * Waldorf featuredImage still carries the old pool-file URL in posts.json).
  * Full-text search stays on the /search/ page (server-rendered). */
 export function getSearchIndex(): PostSummary[] {
-  return allPosts.map(summarize);
+  return allPosts.map((p) => ({ ...summarize(p), featuredImage: null }));
 }
 
-/** The 7 real client blogs, in editorial order (summary fields only,
- * so client components can import them without bundling content/*.json). */
+/** The 7 real client blogs, in editorial order (summary fields only).
+ * Routed through summarize() so featuredImage URLs are blanked (see
+ * post-utils.ts — the Waldorf pool URL must never reach the client). */
 export function getFeatured(): PostSummary[] {
-  return FEATURED_POSTS;
+  return FEATURED_POSTS.map(summarize);
 }
 
 /** Words / 200 per minute, minimum 1 minute. */
@@ -138,38 +142,6 @@ export function getPrevNext(
   };
 }
 
-// --- Article HTML: headings, pull quotes, sanitising ---
-
-/** Extract h2/h3 headings from article HTML for the table of contents. */
-export function extractHeadings(
-  html: string,
-): { id: string; text: string; level: number }[] {
-  const out: { id: string; text: string; level: number }[] = [];
-  const re = /<h([23])[^>]*>([\s\S]*?)<\/h\1>/gi;
-  let m: RegExpExecArray | null;
-  let i = 0;
-  while ((m = re.exec(html)) !== null) {
-    const text = plainText(m[2]);
-    if (!text) continue;
-    i += 1;
-    out.push({ id: `section-${i}`, text, level: Number(m[1]) });
-  }
-  return out;
-}
-
-/** Add id anchors to h2/h3 tags so the table of contents can link to them. */
-export function addHeadingIds(html: string): string {
-  let i = 0;
-  return html.replace(
-    /<(h[23])([^>]*)>/gi,
-    (_m, tag: string, attrs: string) => {
-      i += 1;
-      const cleanAttrs = attrs.replace(/\s*id="[^"]*"/gi, "");
-      return `<${tag}${cleanAttrs} id="section-${i}">`;
-    },
-  );
-}
-
 /**
  * Pull the first real <blockquote> out of the article HTML.
  * Returns the quote text and the HTML with blockquotes removed, so the
@@ -192,8 +164,9 @@ export function extractPullQuote(html: string): {
 /**
  * Sanitise WordPress article HTML for rendering:
  * - drops script / style / iframe / form elements and event-handler attributes
- * - rewrites in-body <img> sources to the local public/images/ file when a
- *   file with the same basename exists there (no live-site hotlinks)
+ * - rewrites in-body <img> sources to the active image map's file when a
+ *   file with the same basename exists there (local mode) — in remote mode
+ *   the map already holds the live-site URL, so sources stay live
  * - forces lazy loading on in-body images
  */
 export function sanitizeContent(html: string): string {
@@ -217,17 +190,27 @@ export function sanitizeContent(html: string): string {
     );
     return replaced;
   });
-  // Rewrite remote image URLs to the active image map's file when a
-  // file with the same basename exists there (local mode) — in remote
-  // mode the map already holds the live-site URL, so sources stay live.
   const localFiles = new Set(
     Object.values(getImageMap()).flatMap((e) => [e.image, e.full]),
   );
+  // Remote featured-image basenames -> local files, so an in-body <img>
+  // that repeats the post's featured photo (e.g. the Dior cover figure)
+  // resolves locally instead of hotlinking the live site.
+  const remoteBasenameToLocal = new Map<string, string>();
+  for (const [slug, entry] of Object.entries(getImageMap())) {
+    const remote = REMOTE_IMAGE_MAP[slug];
+    if (!remote) continue;
+    for (const u of [remote.image, remote.full]) {
+      remoteBasenameToLocal.set(u.split("/").pop() ?? "", entry.full);
+    }
+  }
   out = out.replace(
     /<img([^>]*?)\ssrc="([^"]+)"([^>]*)>/gi,
     (_m, pre: string, src: string, post: string) => {
       const base = src.split("/").pop() ?? "";
-      const local = [...localFiles].find((f) => f.endsWith("/" + base));
+      const byRemote = remoteBasenameToLocal.get(base);
+      const local =
+        byRemote ?? [...localFiles].find((f) => f.endsWith("/" + base));
       const newSrc = local ?? src;
       const attrs = `${pre} src="${newSrc}"${post}`;
       const withLazy = /loading=/.test(attrs)
@@ -237,26 +220,6 @@ export function sanitizeContent(html: string): string {
     },
   );
   return out;
-}
-
-/** Split article HTML at each heading of the given level into
- * scrollytelling steps (scrollama semantics). The WP export uses h3
- * for section headings (no h2 exists in any post), so callers pass the
- * dominant level — h2 when present, else h3. */
-export function splitIntoSteps(
-  html: string,
-  level: 2 | 3 = 2,
-): { heading: string; html: string }[] {
-  const withIds = addHeadingIds(html);
-  const tag = `h${level}`;
-  const parts = withIds.split(new RegExp(`(?=<${tag}[\\s>])`, "gi"));
-  const re = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\/${tag}>`, "i");
-  return parts
-    .map((part) => {
-      const hm = part.match(re);
-      return { heading: hm ? plainText(hm[1]) : "", html: part };
-    })
-    .filter((s) => plainText(s.html).length > 0);
 }
 
 /** Plain paragraphs from an Elementor page blob (About / Collaborations / Privacy).

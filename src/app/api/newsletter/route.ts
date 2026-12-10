@@ -1,40 +1,43 @@
 import { NextResponse } from "next/server";
-import { promises as fs } from "fs";
-import path from "path";
+import { promises as fs } from "node:fs";
+import path from "node:path";
 
-// Newsletter signup — real local store: appends to data/subscribers.json.
-// No email provider, no fake success: only a 200 after a real write.
-const FILE = path.join(process.cwd(), "data", "subscribers.json");
+const STORE = path.join(process.cwd(), "data", "subscribers.json");
 
-async function readAll(): Promise<{ email: string; date: string }[]> {
+async function readStore(): Promise<{ email: string; date: string }[]> {
   try {
-    return JSON.parse(await fs.readFile(FILE, "utf8")) as {
-      email: string;
-      date: string;
-    }[];
+    const raw = await fs.readFile(STORE, "utf8");
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
 }
 
+/** Newsletter signup — 200 ONLY after a real write to data/subscribers.json. */
 export async function POST(req: Request) {
+  let body: unknown;
   try {
-    const { email } = (await req.json()) as { email?: unknown };
-    if (
-      typeof email !== "string" ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())
-    ) {
-      return NextResponse.json({ ok: false, error: "invalid email" }, { status: 400 });
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ ok: false, error: "Invalid JSON." }, { status: 400 });
+  }
+  const email =
+    typeof body === "object" && body !== null && "email" in body
+      ? String((body as { email: unknown }).email ?? "").trim()
+      : "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return NextResponse.json({ ok: false, error: "Invalid email." }, { status: 400 });
+  }
+  try {
+    const list = await readStore();
+    if (!list.some((s) => s.email.toLowerCase() === email.toLowerCase())) {
+      list.push({ email, date: new Date().toISOString() });
     }
-    const clean = email.trim().toLowerCase();
-    const all = await readAll();
-    if (!all.some((s) => s.email === clean)) {
-      all.push({ email: clean, date: new Date().toISOString() });
-      await fs.mkdir(path.dirname(FILE), { recursive: true });
-      await fs.writeFile(FILE, JSON.stringify(all, null, 2), "utf8");
-    }
+    await fs.mkdir(path.dirname(STORE), { recursive: true });
+    await fs.writeFile(STORE, JSON.stringify(list, null, 2) + "\n", "utf8");
     return NextResponse.json({ ok: true });
   } catch {
-    return NextResponse.json({ ok: false, error: "write failed" }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "Write failed." }, { status: 500 });
   }
 }

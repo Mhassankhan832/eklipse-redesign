@@ -1,41 +1,33 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
 import { useReducedMotion } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Lenis smooth-scroll wrapper — the Txemalon pattern:
-// Lenis owns scrolling; ScrollTrigger is kept in sync via
-// lenis.on('scroll', ScrollTrigger.update) + gsap.ticker.
-// Disabled entirely under prefers-reduced-motion (tier 1).
-export default function SmoothScroll({ children }: { children: ReactNode }) {
+/**
+ * Lenis smooth scroll synced with GSAP ScrollTrigger.
+ * Destroyed entirely under reduced motion (Tier 1).
+ */
+export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion();
-  const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
     if (reduced) {
-      lenisRef.current?.destroy();
-      lenisRef.current = null;
+      ScrollTrigger.refresh();
       return;
     }
-    const lenis = new Lenis({
-      duration: 1.1,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-    });
-    lenisRef.current = lenis;
+    const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
     lenis.on("scroll", ScrollTrigger.update);
-    const raf = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(raf);
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
     return () => {
-      gsap.ticker.remove(raf);
+      gsap.ticker.remove(tick);
       lenis.destroy();
-      lenisRef.current = null;
     };
   }, [reduced]);
 

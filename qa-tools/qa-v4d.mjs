@@ -1,0 +1,23 @@
+import { firefox } from 'playwright-core';
+const BASE = 'http://localhost:3107';
+const SHOTS = '/home/hatch/workspace/eklipse-redesign/qa-screenshots/v4';
+const FX = '/home/hatch/.cache/ms-playwright/firefox-1572/firefox/firefox';
+const browser = await firefox.launch({ executablePath: FX, args: ['--no-sandbox'] });
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+await page.goto(BASE + '/', { waitUntil: 'networkidle', timeout: 45000 });
+await page.waitForTimeout(2200);
+await page.evaluate(() => window.scrollTo(0, 2350));
+await page.waitForTimeout(1500);
+await page.screenshot({ path: `${SHOTS}/home-1440-stats-explore.png` });
+console.log('SHOT stats+explore re-check');
+// stats final values after animation settles
+await page.waitForTimeout(2500);
+const stats = await page.evaluate(() => [...document.querySelectorAll('section span')].map(s => s.textContent).filter(t => /^\d+$/.test(t || '')));
+console.log('STATS values:', JSON.stringify(stats));
+console.log('ERRORS:', errors);
+await browser.close();
+console.log('DONE');

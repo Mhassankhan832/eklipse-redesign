@@ -2,161 +2,177 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { Search as SearchIcon, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useLang, useT } from "@/lib/lang";
-import { fold } from "@/lib/post-utils";
-import { displayTitle } from "@/components/article/article-card";
-import { formatDate, liveCategoryNames, mapPostToLiveCategory } from "@/lib/post-utils";
-import type { PostSummary } from "@/lib/post-utils";
+import {
+  fold,
+  formatDate,
+  liveCategoryNames,
+  mapPostToLiveCategory,
+  plainText,
+  type PostSummary,
+} from "@/lib/post-utils";
+import { categoryName, getLiveCategory } from "@/lib/content";
 
-// v3 search — a SMALL POPUP/MODAL on the same page. The header search icon
-// opens this overlay; it never navigates. Esc / close button / click-outside
-// closes. Live accent-insensitive results over the slim search index
-// (titles + excerpts + categories; full-text search lives on /search/).
-export default function SearchModal({
+/**
+ * Search popup — small centred overlay on the SAME page. The header search
+ * icon never navigates anywhere. Live accent-insensitive results over all
+ * 56 posts, top 6; Enter / click goes to the article.
+ */
+export function SearchModal({
   open,
-  posts,
   onClose,
+  index,
 }: {
   open: boolean;
-  posts: PostSummary[];
   onClose: () => void;
+  index: PostSummary[];
 }) {
-  const t = useT();
-  const lang = useLang();
-  const [q, setQ] = useState("");
+  const [query, setQuery] = useState("");
+  const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
+  const lang = useLang();
+  const t = useT();
+
+  const results = useMemo(() => {
+    const q = fold(query.trim());
+    if (!q) return [];
+    return index
+      .filter((p) => {
+        const hay = fold(
+          `${plainText(p.title)} ${plainText(p.excerpt)} ${liveCategoryNames(p)}`,
+        );
+        return q.split(/\s+/).every((w) => hay.includes(w));
+      })
+      .slice(0, 6);
+  }, [query, index]);
+
+  useEffect(() => {
+    if (open) {
+      setQuery("");
+      setActive(0);
+      const id = window.setTimeout(() => inputRef.current?.focus(), 60);
+      return () => window.clearTimeout(id);
+    }
+  }, [open ]);
 
   useEffect(() => {
     if (!open) return;
-    setQ("");
-    inputRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  const results = useMemo(() => {
-    const query = fold(q.trim());
-    if (!query) return null;
-    return posts
-      .filter((p) => {
-        const hay = fold(
-          `${p.title} ${p.excerpt} ${p.categories.map((c) => c.name).join(" ")} ${liveCategoryNames(p)}`,
-        );
-        return query.split(/\s+/).every((w) => hay.includes(w));
-      })
-      .slice(0, 6);
-  }, [q, posts]);
+  const go = (slug: string) => {
+    onClose();
+    router.push(`/${slug}/`);
+  };
 
   return (
     <AnimatePresence>
       {open && (
         <motion.div
+          className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-[70] flex items-start justify-center bg-ink/40 px-4 pt-24"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t("searchTitle")}
-          onClick={onClose}
+          transition={{ duration: 0.18 }}
         >
+          <div
+            className="absolute inset-0 bg-ink/40"
+            onClick={onClose}
+            aria-hidden="true"
+          />
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: -8 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("searchTitle")}
+            className="relative w-full max-w-lg border border-hairline bg-paper shadow-[0_24px_64px_-16px_rgba(28,32,36,0.25)]"
+            initial={{ opacity: 0, scale: 0.97, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -8 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-lg border border-hairline bg-paper shadow-[0_24px_64px_-16px_rgba(13,61,56,0.35)]"
-            onClick={(e) => e.stopPropagation()}
+            exit={{ opacity: 0, scale: 0.97, y: -8 }}
+            transition={{ duration: 0.2 }}
           >
-            <div className="flex items-center gap-3 border-b border-hairline px-4">
-              <SearchIcon className="size-5 shrink-0 text-muted" aria-hidden="true" />
-              <label htmlFor="search-modal-input" className="sr-only">
-                {t("searchPlaceholder")}
-              </label>
+            <div className="flex items-center gap-3 border-b border-hairline px-5 py-4">
+              <Search size={18} className="shrink-0 text-muted" />
               <input
                 ref={inputRef}
-                id="search-modal-input"
                 type="search"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setActive(0);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    setActive((a) => Math.min(a + 1, results.length - 1));
+                  } else if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    setActive((a) => Math.max(a - 1, 0));
+                  } else if (e.key === "Enter" && results[active]) {
+                    go(results[active].slug);
+                  }
+                }}
                 placeholder={t("searchPlaceholder")}
-                className="min-h-14 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
+                aria-label={t("searchTitle")}
+                className="w-full bg-transparent text-base text-ink outline-none placeholder:text-muted"
               />
               <button
                 type="button"
                 onClick={onClose}
                 aria-label={t("close")}
-                className="flex min-h-11 min-w-11 items-center justify-center text-muted transition-colors hover:text-accent"
+                className="shrink-0 text-muted hover:text-ink"
               >
-                <X className="size-5" />
+                <X size={18} />
               </button>
             </div>
-
-            <div className="max-h-[50vh] overflow-y-auto p-2">
-              {results === null ? (
-                <p className="px-3 py-4 text-sm text-muted">{t("searchHint")}</p>
+            <div className="max-h-[50vh] overflow-y-auto">
+              {query.trim() === "" ? (
+                <p className="px-5 py-4 text-sm text-muted">{t("searchHint")}</p>
               ) : results.length === 0 ? (
-                <p role="status" className="px-3 py-4 text-sm">
-                  {t("searchEmpty")}
-                </p>
+                <p className="px-5 py-4 text-sm text-muted">{t("searchEmpty")}</p>
               ) : (
-                <ul role="listbox" aria-label={t("searchTitle")}>
-                  {results.map((p) => (
-                    <li key={p.slug}>
-                      <Link
-                        href={`/${p.slug}/`}
-                        onClick={onClose}
-                        className="group flex items-start gap-3 px-3 py-3 transition-colors hover:bg-accent-soft"
-                      >
-                        <span className="min-w-0">
-                          <span className="font-display block truncate text-base leading-snug font-bold group-hover:text-accent">
-                            {displayTitle(p, lang)}
+                <ul>
+                  {results.map((p, i) => {
+                    const cat = getLiveCategory(mapPostToLiveCategory(p));
+                    return (
+                      <li key={p.slug}>
+                        <Link
+                          href={`/${p.slug}/`}
+                          onClick={onClose}
+                          onMouseEnter={() => setActive(i)}
+                          className={`block px-5 py-3.5 ${
+                            i === active ? "bg-accent-soft" : ""
+                          }`}
+                        >
+                          <span className="block text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+                            {cat ? categoryName(cat, lang) : ""}
+                            <span className="mx-2 font-normal normal-case tracking-normal text-muted">—</span>
+                            <span className="font-normal normal-case tracking-normal text-muted">
+                              {formatDate(p.date, lang)}
+                            </span>
                           </span>
-                          <span className="mt-0.5 block text-xs text-muted">
-                            {mapPostToLiveCategory(p) === "in-out"
-                              ? "In&Out"
-                              : mapPostToLiveCategory(p) === "beaute"
-                                ? lang === "fr"
-                                  ? "Beauté"
-                                  : "Beauty"
-                                : mapPostToLiveCategory(p) === "gastronomie"
-                                  ? lang === "fr"
-                                    ? "Gastronomie"
-                                    : "Gourmet"
-                                  : "Lifestyle"}{" "}
-                            — {formatDate(p.date, lang)}
+                          <span className="mt-1 block font-serif text-lg leading-snug font-bold text-ink">
+                            {plainText(p.title)}
                           </span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>
-
-            <p className="border-t border-hairline px-4 py-3 text-xs text-muted">
-              {results === null
-                ? t("searchHint")
-                : `${results.length} ${t("searchResults")}`}
-              {" — "}
-              <Link
-                href={`/search/?q=${encodeURIComponent(q.trim())}`}
-                onClick={onClose}
-                className="font-semibold text-accent hover:underline"
-              >
-                {lang === "fr" ? "Voir tous les résultats" : "See all results"}
-              </Link>
-            </p>
+            {results.length > 0 && (
+              <p className="border-t border-hairline px-5 py-2.5 text-xs text-muted">
+                {results.length} {t("searchResults")}
+              </p>
+            )}
           </motion.div>
         </motion.div>
       )}

@@ -1,12 +1,7 @@
-import StaticPage from "../static-page";
+import { staticMetadata, StaticPageView } from "../_static";
 
-export const metadata = {
-  title: "Collaborations",
-  description:
-    "Eklipse Magazine collabore avec des marques, des hôtels, des destinations et des créatifs. Écrivez à info@eklipsemagazine.fr.",
-  alternates: { canonical: "https://eklipsemagazine.fr/collaborations/" },
-};
+export const metadata = staticMetadata("collaborations");
 
-export default function CollaborationsPage() {
-  return <StaticPage slug="collaborations" kicker="Travaillons ensemble" />;
+export default function Page() {
+  return <StaticPageView slug="collaborations" />;
 }

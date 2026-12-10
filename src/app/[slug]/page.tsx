@@ -2,35 +2,35 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ProgressBar } from "@/components/article/progress-bar";
+import { ArticleBody } from "@/components/article/article-body";
+import { ArticleCard } from "@/components/article/article-card";
+import { Newsletter } from "@/components/home/newsletter";
 import {
   absoluteImageUrl,
   allPosts,
+  categoryName,
   excerptText,
+  extractPullQuote,
   formatDate,
   getAllSlugs,
+  getLiveCategory,
   getPostBySlug,
   getPrevNext,
   getRelated,
-  imageFor,
   mapPostToLiveCategory,
-  plainText,
   readingTime,
+  sanitizeContent,
   stripTitleTags,
+  summarize,
 } from "@/lib/content";
-import { logoAbsoluteUrl } from "@/lib/assets";
 import { altFor } from "@/lib/alt-overrides";
+import { imageFor } from "@/lib/post-utils";
 import { AUTHOR_NAME, SITE_URL } from "@/data/site";
-import ArticleBody from "@/components/article/article-body";
-import ProgressBar from "@/components/article/progress-bar";
-import ArticleCard from "@/components/article/article-card";
 
 export function generateStaticParams() {
   return getAllSlugs().map((slug) => ({ slug }));
 }
-
-// Unknown slugs (incl. the deleted /blog) must answer a real HTTP 404,
-// not the 200 shell that cacheComponents serves for dynamic params.
-export const dynamicParams = false;
 
 export async function generateMetadata({
   params,
@@ -45,30 +45,27 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: { canonical: `${SITE_URL}/${post.slug}/` },
+    alternates: { canonical: `${SITE_URL}/${slug}/` },
     openGraph: {
       type: "article",
       title,
       description,
-      url: `${SITE_URL}/${post.slug}/`,
-      images: [{ url: imageFor(post.slug, true), width: 1200, height: 800, alt: title }],
-      authors: [AUTHOR_NAME],
+      url: `${SITE_URL}/${slug}/`,
       publishedTime: post.date,
       modifiedTime: post.modified,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [imageFor(post.slug, true)],
+      authors: [AUTHOR_NAME],
+      images: [
+        {
+          url: absoluteImageUrl(slug, true),
+          width: post.featuredImage?.full_width ?? 1600,
+          height: post.featuredImage?.full_height ?? 1067,
+          alt: altFor(slug, post.featuredImage?.alt),
+        },
+      ],
     },
   };
 }
 
-// v3 article page — readability first, in this exact order:
-// title → meta → summary → body (centred ~68ch) → featured image
-// FULL-WIDTH BELOW the body → related → prev/next.
-// NO big image on the left, NO sticky side column, NO sticky TOC.
 export default async function ArticlePage({
   params,
 }: {
@@ -79,49 +76,46 @@ export default async function ArticlePage({
   if (!post) notFound();
 
   const title = stripTitleTags(post.title);
-  const related = getRelated(post, allPosts, 3);
+  const live = mapPostToLiveCategory(post);
+  const cat = getLiveCategory(live);
+  const { quote, html } = extractPullQuote(sanitizeContent(post.content));
+  const related = getRelated(post, allPosts, 3).map(summarize);
   const { prev, next } = getPrevNext(post, allPosts);
-  const liveCat = mapPostToLiveCategory(post);
-  const img = post.featuredImage;
-  // Waldorf alt is overridden in code (posts.json untouched).
-  const coverAlt = altFor(post.slug, img?.alt || title);
-  const catLabel =
-    liveCat === "in-out"
-      ? "In&Out"
-      : liveCat === "beaute"
-        ? "Beauté"
-        : liveCat === "gastronomie"
-          ? "Gastronomie"
-          : "Lifestyle";
-  const articleJsonLd = {
+  const minutes = readingTime(post);
+  const img = imageFor(slug, true);
+  const alt = altFor(slug, post.featuredImage?.alt ?? title);
+  const imgW = post.featuredImage?.full_width ?? 1600;
+  const imgH = post.featuredImage?.full_height ?? 1067;
+
+  const articleLd = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: title,
     description: excerptText(post, 30),
-    image: absoluteImageUrl(post.slug, true),
+    image: absoluteImageUrl(slug, true),
+    datePublished: post.date,
+    dateModified: post.modified,
     author: { "@type": "Person", name: AUTHOR_NAME },
     publisher: {
       "@type": "Organization",
       name: "Eklipse Magazine",
-      logo: { "@type": "ImageObject", url: logoAbsoluteUrl(SITE_URL) },
+      url: SITE_URL,
     },
-    datePublished: post.date,
-    dateModified: post.modified,
-    mainEntityOfPage: SITE_URL + `/${post.slug}/`,
+    mainEntityOfPage: `${SITE_URL}/${slug}/`,
     inLanguage: "fr",
   };
-  const breadcrumbJsonLd = {
+  const breadcrumbLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Accueil", item: SITE_URL + "/" },
+      { "@type": "ListItem", position: 1, name: "Accueil", item: `${SITE_URL}/` },
       {
         "@type": "ListItem",
         position: 2,
-        name: catLabel,
-        item: SITE_URL + `/category/${liveCat}/`,
+        name: cat ? cat.nameFr : live,
+        item: `${SITE_URL}/category/${live}/`,
       },
-      { "@type": "ListItem", position: 3, name: title, item: SITE_URL + `/${post.slug}/` },
+      { "@type": "ListItem", position: 3, name: title, item: `${SITE_URL}/${slug}/` },
     ],
   };
 
@@ -130,97 +124,94 @@ export default async function ArticlePage({
       <ProgressBar />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
       />
 
-      <article className="mx-auto max-w-7xl px-6 pt-14 lg:px-10 lg:pt-20">
-        {/* Header: kicker → title → summary → byline */}
-        <header className="mx-auto max-w-4xl text-center">
-          <p className="text-xs font-semibold tracking-[0.25em] text-accent uppercase">
-            <Link href={`/category/${liveCat}/`} className="hover:underline">
-              {catLabel}
-            </Link>
-            {" — "}
-            {formatDate(post.date, "fr")}
+      <article className="mx-auto max-w-7xl px-6 pt-12 lg:px-10 lg:pt-16">
+        {/* Kicker → H1 → lede → byline */}
+        <header className="mx-auto max-w-[68ch] text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">
+            {cat ? cat.nameFr : live}
+            <span className="mx-2 font-normal normal-case tracking-normal text-muted">—</span>
+            <span className="font-normal normal-case tracking-normal text-muted">
+              {formatDate(post.date, "fr")}
+            </span>
           </p>
-          <h1 className="font-display mt-4 text-3xl leading-tight font-bold text-ink sm:text-5xl">
+          <h1 className="mt-5 font-serif text-4xl leading-[1.1] font-bold text-ink lg:text-5xl">
             {title}
           </h1>
-          {plainText(post.excerpt) && (
-            <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-              {plainText(post.excerpt)}
-            </p>
-          )}
+          <p className="mt-6 text-lg leading-relaxed text-muted">{excerptText(post, 40)}</p>
           <p className="mt-6 text-sm text-muted">
-            Par <span className="font-semibold text-ink">{AUTHOR_NAME}</span> ·{" "}
-            {readingTime(post)} min de lecture
+            {AUTHOR_NAME} · {minutes} min de lecture
           </p>
         </header>
 
-        {/* Body — centred ~68ch, no side columns */}
-        <div className="mt-14">
-          <ArticleBody post={post} />
+        <div className="mt-12 border-t border-hairline pt-12">
+          <ArticleBody html={html} pullQuote={quote} />
         </div>
 
-        {/* Featured image — FULL-WIDTH BELOW the body (v3 order) */}
-        <figure className="mt-16">
-          <div className="relative overflow-hidden border border-hairline">
-            <Image
-              src={imageFor(post.slug, true)}
-              alt={coverAlt}
-              width={img?.full_width ?? img?.width ?? 1200}
-              height={img?.full_height ?? img?.height ?? 800}
-              sizes="(max-width: 1024px) 100vw, 80vw"
-              className="h-auto w-full object-cover"
-            />
-          </div>
-          <figcaption className="mt-3 text-center text-sm text-muted">
-            {coverAlt}
-          </figcaption>
+        {/* Featured image FULL-WIDTH BELOW the body */}
+        <figure className="mt-14">
+          <Image
+            src={img}
+            alt={alt}
+            width={imgW}
+            height={imgH}
+            sizes="(max-width: 1280px) 100vw, 1280px"
+            className="w-full object-cover"
+          />
+          <figcaption className="mt-3 text-xs text-muted">{alt}</figcaption>
         </figure>
 
         {/* Related */}
-        <section aria-label="À lire aussi" className="mt-24 border-t border-hairline pt-12">
-          <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">À lire aussi</h2>
-          <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((p, i) => (
-              <ArticleCard key={p.slug} post={p} lang="fr" index={i} />
+        <section className="mt-20 border-t border-hairline pt-12">
+          <h2 className="font-serif text-2xl font-bold text-ink lg:text-3xl">À lire aussi</h2>
+          <div className="mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((p) => (
+              <ArticleCard key={p.slug} post={p} />
             ))}
           </div>
         </section>
 
         {/* Prev / next */}
-        <nav aria-label="Navigation entre articles" className="mt-16 grid gap-px border border-hairline bg-hairline sm:grid-cols-2">
+        <nav
+          aria-label="Articles précédent et suivant"
+          className="mt-16 grid gap-px border border-hairline bg-hairline sm:grid-cols-2"
+        >
           {prev ? (
-            <Link href={`/${prev.slug}/`} className="group bg-paper p-6 hover:bg-surface">
-              <p className="text-xs font-semibold tracking-[0.25em] text-accent uppercase">
-                ← Article précédent
-              </p>
-              <p className="font-display mt-2 text-lg leading-snug font-bold group-hover:text-accent">
+            <Link href={`/${prev.slug}/`} className="group bg-paper p-6">
+              <span className="block text-xs font-semibold uppercase tracking-[0.2em] text-muted">
+                Article précédent
+              </span>
+              <span className="link-sweep mt-2 block font-serif text-xl leading-snug font-bold text-ink">
                 {stripTitleTags(prev.title)}
-              </p>
+              </span>
             </Link>
           ) : (
             <span className="bg-paper p-6" />
           )}
           {next ? (
-            <Link href={`/${next.slug}/`} className="group bg-paper p-6 text-right hover:bg-surface">
-              <p className="text-xs font-semibold tracking-[0.25em] text-accent uppercase">
-                Article suivant →
-              </p>
-              <p className="font-display mt-2 text-lg leading-snug font-bold group-hover:text-accent">
+            <Link href={`/${next.slug}/`} className="group bg-paper p-6 text-right">
+              <span className="block text-xs font-semibold uppercase tracking-[0.2em] text-muted">
+                Article suivant
+              </span>
+              <span className="link-sweep mt-2 block font-serif text-xl leading-snug font-bold text-ink">
                 {stripTitleTags(next.title)}
-              </p>
+              </span>
             </Link>
           ) : (
             <span className="bg-paper p-6" />
           )}
         </nav>
       </article>
+
+      <div className="mt-20">
+        <Newsletter />
+      </div>
     </>
   );
 }

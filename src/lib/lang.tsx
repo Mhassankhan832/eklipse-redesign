@@ -37,7 +37,6 @@ const STRINGS: Record<string, { fr: string; en: string }> = {
   related: { fr: "À lire aussi", en: "Read next" },
   prevArticle: { fr: "Article précédent", en: "Previous article" },
   nextArticle: { fr: "Article suivant", en: "Next article" },
-  contents: { fr: "Sommaire", en: "Contents" },
   newsletterTitle: { fr: "La lettre d’Eklipse", en: "The Eklipse letter" },
   newsletterText: {
     fr: "Une sélection soignée, une fois par semaine. Ni bruit, ni spam.",
@@ -95,6 +94,9 @@ const STRINGS: Record<string, { fr: string; en: string }> = {
   },
   heroCta: { fr: "Lire le récit", en: "Read the story" },
   heroScroll: { fr: "Défiler", en: "Scroll" },
+  statsStories: { fr: "articles publiés", en: "stories published" },
+  statsCategories: { fr: "rubriques", en: "sections" },
+  statsFeatured: { fr: "grands récits", en: "feature stories" },
 };
 
 const LangContext = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({

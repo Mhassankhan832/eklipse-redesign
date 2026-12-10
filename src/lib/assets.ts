@@ -1,6 +1,6 @@
 // Brand assets — local files by default; the live site's own media library
-// when NEXT_PUBLIC_IMAGE_MODE=remote (Vercel preview: the repo carries no
-// binary assets, so the same logo files are served from eklipsemagazine.fr).
+// when NEXT_PUBLIC_IMAGE_MODE=remote (deploy: the repo carries no binary
+// assets, so the same logo files are served from eklipsemagazine.fr).
 export const IMAGE_MODE_REMOTE =
   process.env.NEXT_PUBLIC_IMAGE_MODE === "remote";
 

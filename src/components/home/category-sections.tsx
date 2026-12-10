@@ -1,57 +1,66 @@
-import Link from "next/link";
-import { LIVE_CATEGORIES, type LiveCategory } from "@/data/site";
-import {
-  allPosts,
-  getPostsByCategory,
-} from "@/lib/content";
-import ArticleCard from "@/components/article/article-card";
-import Reveal from "@/components/ui/reveal";
+"use client";
 
-// Homepage category sections — server-rendered (French default; the
-// client bento/header carry the EN toggle for nav + headings).
-// Each section: number, name, real count, intro, featured story + 2 more.
-export default function CategorySections() {
+import Link from "next/link";
+import { ArticleCard } from "@/components/article/article-card";
+import { Reveal } from "@/components/ui/reveal";
+import { useLang } from "@/lib/lang";
+import { categoryName } from "@/lib/content";
+import { CATEGORY_COUNTS, type LiveCategory } from "@/data/site";
+import type { PostSummary } from "@/lib/post-utils";
+
+export interface CategoryBand {
+  cat: LiveCategory;
+  posts: PostSummary[];
+}
+
+/** The four category bands (01–04), alternating paper / surface.
+ * Each band: number + name + intro, lead story large (16:10), then up to
+ * 2 uniform cards. Data arrives as slim summaries from the server page. */
+export function CategorySections({ bands }: { bands: CategoryBand[] }) {
+  const lang = useLang();
   return (
     <>
-      {LIVE_CATEGORIES.map((cat: LiveCategory, ci) => {
-        const posts = getPostsByCategory(allPosts, cat.slug);
-        if (posts.length === 0) return null;
-        const [first, ...rest] = posts;
+      {bands.map(({ cat, posts }, i) => {
+        const [lead, ...rest] = posts;
+        if (!lead) return null;
         return (
           <section
             key={cat.slug}
-            aria-label={cat.nameFr}
-            className={ci % 2 === 1 ? "bg-surface" : "bg-paper"}
+            className={i % 2 === 1 ? "border-y border-hairline bg-surface" : ""}
           >
             <div className="mx-auto max-w-7xl px-6 py-20 lg:px-10 lg:py-24">
               <Reveal>
-                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink pb-4">
+                <div className="flex flex-wrap items-end justify-between gap-6 border-b border-hairline pb-5">
                   <div>
-                    <p className="text-xs font-semibold tracking-[0.25em] text-accent uppercase">
-                      Rubrique {String(ci + 1).padStart(2, "0")} — {posts.length} articles
+                    <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">
+                      {String(i + 1).padStart(2, "0")} — {categoryName(cat, lang)}
                     </p>
-                    <h2 className="font-display mt-2 text-3xl font-bold sm:text-4xl">
-                      {cat.nameFr}
+                    <h2 className="mt-2 font-serif text-3xl leading-tight font-bold text-ink lg:text-4xl">
+                      {categoryName(cat, lang)}
                     </h2>
-                    <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-                      {cat.introFr}
+                    <p className="mt-2 max-w-xl text-base text-muted">
+                      {lang === "fr" ? cat.introFr : cat.introEn}
                     </p>
                   </div>
                   <Link
                     href={`/category/${cat.slug}/`}
-                    className="border border-ink px-5 py-3 text-xs font-semibold tracking-[0.25em] uppercase transition-colors hover:bg-accent hover:text-paper"
+                    className="link-sweep text-sm font-semibold text-ink"
                   >
-                    Tout voir
+                    {lang === "fr" ? "Tout voir" : "View all"} ({CATEGORY_COUNTS[cat.slug]}) →
                   </Link>
                 </div>
               </Reveal>
-              <div className="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-                <div className="lg:col-span-1">
-                  <ArticleCard post={first} lang="fr" index={0} />
+              <div className="mt-8 grid gap-8 lg:grid-cols-2">
+                <Reveal>
+                  <ArticleCard post={lead} lang={lang} imageRatio="16/10" />
+                </Reveal>
+                <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-1 lg:gap-6">
+                  {rest.slice(0, 2).map((p, j) => (
+                    <Reveal key={p.slug} delay={0.1 + j * 0.08}>
+                      <ArticleCard post={p} lang={lang} />
+                    </Reveal>
+                  ))}
                 </div>
-                {rest.slice(0, 2).map((p, i) => (
-                  <ArticleCard key={p.slug} post={p} lang="fr" index={i + 1} />
-                ))}
               </div>
             </div>
           </section>

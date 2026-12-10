@@ -1,114 +1,96 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { motion } from "motion/react";
+import Link from "next/link";
+import { AnimatedList } from "@/components/ui/animated-list";
+import { ArticleCard } from "@/components/article/article-card";
+import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { Reveal } from "@/components/ui/reveal";
 import { useLang, useT } from "@/lib/lang";
-import { FEATURED_SLUGS, LIVE_CATEGORIES, type LiveCategorySlug } from "@/data/site";
-import { mapPostToLiveCategory } from "@/lib/post-utils";
-import ArticleCard from "@/components/article/article-card";
-import Reveal from "@/components/ui/reveal";
-import type { PostSummary } from "@/lib/content";
+import { formatDate, mapPostToLiveCategory, stripTitleTags, type PostSummary } from "@/lib/post-utils";
+import { categoryName, getLiveCategory } from "@/lib/content";
 
 const PAGE = 8;
 
-type Tab = "all" | LiveCategorySlug;
-
-// Latest stories — newest first, featured 7 excluded (already in the bento).
-// Motion layoutId tabs filter by category (shared-element pill); load-more
-// reveals 8 at a time. No fake content: only real posts.
-export default function LatestStories({ posts }: { posts: PostSummary[] }) {
-  const t = useT();
+/**
+ * Latest stories — newest-first river of uniform cards + Load More (8 at a
+ * time). Above the river, a Magic UI AnimatedList builds the "latest
+ * headlines" stack once (newest on top; it does not loop — it is a
+ * build-up, not a ticker).
+ */
+export function LatestStories({ posts }: { posts: PostSummary[] }) {
   const lang = useLang();
-  const [visible, setVisible] = useState(PAGE);
-  const [tab, setTab] = useState<Tab>("all");
-
-  const list = useMemo(
-    () => posts.filter((p) => !(FEATURED_SLUGS as readonly string[]).includes(p.slug)),
-    [posts],
-  );
-  const filtered = useMemo(
-    () => (tab === "all" ? list : list.filter((p) => mapPostToLiveCategory(p) === tab)),
-    [list, tab],
-  );
-  const shown = filtered.slice(0, visible);
-
-  const tabs: { id: Tab; label: string }[] = [
-    { id: "all", label: lang === "fr" ? "Toutes" : "All" },
-    ...LIVE_CATEGORIES.map((c) => ({
-      id: c.slug as Tab,
-      label: lang === "fr" ? c.nameFr : c.nameEn,
-    })),
-  ];
+  const t = useT();
+  const [shown, setShown] = useState(PAGE);
+  const visible = useMemo(() => posts.slice(0, shown), [posts, shown]);
+  const headlines = useMemo(() => posts.slice(0, 5), [posts]);
 
   return (
-    <section id="latest" aria-label={t("latest")} className="mx-auto max-w-7xl scroll-mt-24 px-6 py-20 lg:px-10 lg:py-32">
+    <section className="mx-auto max-w-7xl px-6 py-20 lg:px-10 lg:py-24">
       <Reveal>
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-4">
-          <h2 className="font-display text-3xl font-bold text-ink sm:text-4xl">{t("latest")}</h2>
-          <span className="font-display text-4xl font-bold text-accent">02</span>
+        <div className="flex items-end justify-between gap-6 border-b border-hairline pb-5">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">
+              {t("latest")}
+            </p>
+            <h2 className="mt-2 font-serif text-3xl leading-tight font-bold text-ink lg:text-4xl">
+              {t("latest")}
+            </h2>
+          </div>
+          <p className="hidden text-sm text-muted md:block">
+            {posts.length} {t("articlesCount")}
+          </p>
         </div>
       </Reveal>
 
-      {/* Category tabs — Motion layoutId shared-element pill */}
-      <div role="tablist" aria-label={t("categories")} className="mt-8 flex flex-wrap gap-2">
-        {tabs.map((tb) => {
-          const active = tab === tb.id;
-          return (
-            <button
-              key={tb.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => {
-                setTab(tb.id);
-                setVisible(PAGE);
-              }}
-              className={`relative min-h-10 rounded-full px-4 text-xs font-semibold tracking-[0.15em] uppercase transition-colors ${
-                active ? "text-white" : "text-muted hover:text-accent"
-              }`}
-            >
-              {active && (
-                <motion.span
-                  layoutId="latest-tab-pill"
-                  transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                  className="absolute inset-0 rounded-full bg-accent"
-                />
-              )}
-              <span className="relative">{tb.label}</span>
-            </button>
-          );
-        })}
+      {/* Latest headlines stack — builds up once */}
+      <div className="mt-8 border border-hairline bg-surface p-5">
+        <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-accent">
+          {lang === "fr" ? "Les derniers titres" : "Latest headlines"}
+        </p>
+        {/* AnimatedList reverses its children (newest on top), so the
+            headlines are passed oldest-first. */}
+        <AnimatedList delay={700} className="gap-0">
+          {[...headlines].reverse().map((p) => {
+            const i = headlines.findIndex((h) => h.slug === p.slug);
+            const cat = getLiveCategory(mapPostToLiveCategory(p));
+            return (
+              <Link
+                key={p.slug}
+                href={`/${p.slug}/`}
+                className="flex items-baseline gap-4 border-b border-hairline py-3 last:border-b-0"
+              >
+                <span className="font-serif text-lg font-bold text-teal-7">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="link-sweep font-serif text-lg leading-snug font-bold text-ink">
+                  {stripTitleTags(p.title)}
+                </span>
+                <span className="ml-auto hidden shrink-0 text-xs text-muted sm:inline">
+                  {cat ? categoryName(cat, lang) : ""} — {formatDate(p.date, lang)}
+                </span>
+              </Link>
+            );
+          })}
+        </AnimatedList>
       </div>
 
-      {/* Numbered river — Highsnobiety flat-list rhythm, HYPEBEAST recency */}
-      <ol className="mt-10">
-        {shown.map((p, i) => (
-          <li key={p.slug} className="border-b border-hairline py-6 first:pt-0">
-            <div className="grid gap-6 sm:grid-cols-12 sm:items-start">
-              <span className="font-display hidden text-3xl font-bold text-accent/40 sm:col-span-1 sm:block">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <div className="sm:col-span-11">
-                <ArticleCard post={p} lang={lang} index={i} />
-              </div>
-            </div>
-          </li>
+      <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        {visible.map((p, i) => (
+          <Reveal key={p.slug} delay={(i % 4) * 0.06}>
+            <ArticleCard post={p} lang={lang} />
+          </Reveal>
         ))}
-      </ol>
-      {shown.length === 0 && (
-        <p className="mt-10 text-sm text-muted">
-          {lang === "fr" ? "Aucun article dans cette rubrique." : "No stories in this section yet."}
-        </p>
-      )}
-      {visible < filtered.length && (
-        <div className="mt-12 text-center">
-          <button
-            type="button"
-            onClick={() => setVisible((v) => v + PAGE)}
-            className="min-h-12 border border-hairline bg-paper px-8 text-xs font-semibold tracking-[0.25em] uppercase transition-colors hover:border-accent hover:bg-accent hover:text-white"
+      </div>
+
+      {shown < posts.length && (
+        <div className="mt-12 flex justify-center">
+          <InteractiveHoverButton
+            onClick={() => setShown((s) => Math.min(s + PAGE, posts.length))}
+            className="border-accent bg-paper text-ink hover:bg-accent-soft"
           >
-            {t("loadMore")} ({filtered.length - visible})
-          </button>
+            {t("loadMore")}
+          </InteractiveHoverButton>
         </div>
       )}
     </section>

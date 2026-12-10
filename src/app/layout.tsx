@@ -1,88 +1,77 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/playfair-display";
-import "@fontsource-variable/inter";
 import "./globals.css";
 import { LangProvider } from "@/lib/lang";
 import { MotionProvider } from "@/lib/motion";
-import SmoothScroll from "@/components/providers/smooth-scroll";
-import Header from "@/components/chrome/header";
-import Footer from "@/components/chrome/footer";
+import { SmoothScrollProvider } from "@/components/providers/smooth-scroll";
+import { Header } from "@/components/chrome/header";
+import { Footer } from "@/components/chrome/footer";
 import { getSearchIndex } from "@/lib/content";
-import { SITE_URL } from "@/data/site";
-import { logoAbsoluteUrl } from "@/lib/assets";
+import { SITE_NAME, SITE_URL } from "@/data/site";
+import { FAVICON_URL, logoAbsoluteUrl } from "@/lib/assets";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Eklipse Magazine — Beauté, Gastronomie, Lifestyle, In&Out",
-    template: "%s — Eklipse Magazine",
+    default: `${SITE_NAME} — Beauté, Gastronomie, Lifestyle, In&Out`,
+    template: `%s — ${SITE_NAME}`,
   },
   description:
-    "Eklipse Magazine — le magazine qui éclipse le reste. Beauté, gastronomie, lifestyle, mode et culture, de Paris à Marrakech, de Dublin à Doha.",
+    "Eklipse Magazine — un magazine en ligne consacré au voyage, à la culture, à la mode et à la gastronomie. Beauty, Gourmet, Lifestyle, In&Out.",
+  icons: { icon: FAVICON_URL },
   openGraph: {
     type: "website",
+    siteName: SITE_NAME,
+    url: SITE_URL,
     locale: "fr_FR",
-    alternateLocale: "en_GB",
-    url: SITE_URL + "/",
-    siteName: "Eklipse Magazine",
-    title: "Eklipse Magazine — Beauté, Gastronomie, Lifestyle, In&Out",
-    description:
-      "Le magazine qui éclipse le reste. Beauté, gastronomie, lifestyle, mode et culture.",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Eklipse Magazine",
-    description: "Beauté, gastronomie, lifestyle, mode et culture.",
-  },
-  robots: { index: true, follow: true },
+  twitter: { card: "summary_large_image" },
 };
 
-const orgJsonLd = {
+const ORG_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "Eklipse Magazine",
-  url: SITE_URL + "/",
-  email: "info@eklipsemagazine.fr",
+  name: SITE_NAME,
+  url: SITE_URL,
   logo: logoAbsoluteUrl(SITE_URL),
+  sameAs: [],
 };
 
-const siteJsonLd = {
+const WEBSITE_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "Eklipse Magazine",
-  url: SITE_URL + "/",
-  inLanguage: ["fr", "en"],
-  potentialAction: {
-    "@type": "SearchAction",
-    target: {
-      "@type": "EntryPoint",
-      urlTemplate: SITE_URL + "/search/?q={search_term_string}",
-    },
-    "query-input": "required name=search_term_string",
-  },
+  name: SITE_NAME,
+  url: SITE_URL,
+  inLanguage: "fr",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  const searchIndex = getSearchIndex();
   return (
-    <html lang="fr" className="h-full antialiased">
-      <body className="min-h-full bg-paper font-sans text-ink">
+    <html lang="fr" suppressHydrationWarning>
+      <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_JSON_LD) }}
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_JSON_LD) }}
         />
-        <MotionProvider>
-          <LangProvider>
-            <SmoothScroll>
-              <Header searchIndex={getSearchIndex()} />
-              <main className="flex-1">{children}</main>
+      </head>
+      <body>
+        <LangProvider>
+          <MotionProvider>
+            <SmoothScrollProvider>
+              <Header searchIndex={searchIndex} />
+              <main>{children}</main>
               <Footer />
-            </SmoothScroll>
-          </LangProvider>
-        </MotionProvider>
+            </SmoothScrollProvider>
+          </MotionProvider>
+        </LangProvider>
       </body>
     </html>
   );
