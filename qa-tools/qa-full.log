@@ -1,0 +1,171 @@
+DOM home-1440: overflow=false scrollW=1440 imgs=29 noAlt=0 emptyAlt=14 gradients=7 gold=0 canvas=true heroCanvas=true lang=fr textLen=8416
+  NAV: "BEAUTÉ GASTRONOMIE LIFESTYLE IN&OUT BLOG" | H1: "Chez Dior, un hommage à l’Irlande au cœur du Trinity College"
+  GRADIENTS: ["SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-","SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-","SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-","SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-","SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-","SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-","SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-"]
+PERF home-1440: {"domContentLoadedMs":494,"loadMs":953,"lcpMs":null,"firstPaintMs":null,"fcpMs":547}
+SHOT home-1440-top
+SHOT home-1440-mid
+SHOT home-1440-footer
+CONSOLE home-1440: 0 []
+FAILED-REQ home-1440: 0 []
+SHOT category-beaute-1440-top
+DOM category-1440: overflow=false scrollW=1440
+SHOT article-dior-1440-top
+DOM article-1440: overflow=false bodyWidthPx=687
+SHOT article-dior-1440-mid
+UNKNOWN SLUG: httpStatus=404 text="BEAUTÉ\nGASTRONOMIE\nLIFESTYLE\nIN&OUT\nBLOG\nFR\nEN\n404\nThis page could not be found.\n\nEklipse Magazine est un magazine en li"
+DOM home-768: overflow=false scrollW=768 imgs=29 noAlt=0 emptyAlt=14 gradients=7 gold=0 canvas=true heroCanvas=true lang=fr textLen=8375
+  NAV: "BeautéGastronomieLifestyleIn&OutBlog" | H1: "Chez Dior, un hommage à l’Irlande au cœur du Trinity College"
+  GRADIENTS: ["SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-","SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-","SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-","SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-","SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-","SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-","SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-"]
+SHOT home-768-top
+SHOT home-768-mid
+SHOT home-768-footer
+CONSOLE home-768: 0 []
+FAILED-REQ home-768: 0 []
+SHOT category-beaute-768-top
+DOM category-768: overflow=false scrollW=768
+SHOT article-dior-768-top
+DOM article-768: overflow=false bodyWidthPx=687
+SHOT article-dior-768-mid
+UNKNOWN SLUG: httpStatus=404 text="FR\nEN\n404\nThis page could not be found.\n\nEklipse Magazine est un magazine en ligne consacré au voyage, à la culture, à l"
+DOM home-390: overflow=false scrollW=390 imgs=29 noAlt=0 emptyAlt=14 gradients=7 gold=0 canvas=true heroCanvas=true lang=fr textLen=8375
+  NAV: "BeautéGastronomieLifestyleIn&OutBlog" | H1: "Chez Dior, un hommage à l’Irlande au cœur du Trinity College"
+  GRADIENTS: ["SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-","SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-","SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-","SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-","SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-","SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-","SPAN :: spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-"]
+SHOT home-390-top
+SHOT home-390-mid
+SHOT home-390-footer
+CONSOLE home-390: 0 []
+FAILED-REQ home-390: 0 []
+SHOT category-beaute-390-top
+DOM category-390: overflow=false scrollW=390
+SHOT article-dior-390-top
+DOM article-390: overflow=false bodyWidthPx=342
+SHOT article-dior-390-mid
+UNKNOWN SLUG: httpStatus=404 text="FR\nEN\n404\nThis page could not be found.\n\nEklipse Magazine est un magazine en ligne consacré au voyage, à la culture, à l"
+DIOR NITS: .webp lines=0 creditsExact=2 gettyTotal=2
+  credits contexts: ["how event with dazzling lights and a captivated audience. — Crédits : Getty Images |  | Dans le décor ma","éatrice Sybil Connolly et retour aux sources personnelles. |  | Crédits : Getty Images |  | Le temps d’une s"]
+I18N before: {"lang":"fr","h1":"Chez Dior, un hommage à l’Irlande au cœur du Trinity College","nav":"BEAUTÉ GASTRONOMIE LIFESTYLE IN&OUT BLOG"}
+I18N EN buttons: 1
+I18N after EN: {"lang":"en","h1":"At Dior, a tribute to Ireland at the heart of Trinity College","nav":"BEAUTY GOURMET LIFESTYLE IN&OUT BLOG"}
+SHOT home-en-1440-top
+I18N after FR back: lang = fr
+MENU burger count: 1
+MENU open: aria-expanded=true dialogVisible=true text="01Beauté\n02Gastronomie\n03Lifestyle\n04In&Out\nÀ propos\nCollaborations\nContact"
+SHOT mobile-menu-open-390
+MENU close: dialog count = 0
+SEARCH "Dior": links=0 text="EKLIPSE MAGAZINE\n\nRecherche\nUn lieu, un sujet, un nom…\n\nRecherche dans les 56 articles du magazine — insensible aux accents."
+SHOT search-dior-1440
+SEARCH nonsense: "EKLIPSE MAGAZINE\n\nRecherche\nUn lieu, un sujet, un nom…\n\nRecherche dans les 56 articles du magazine — insensible aux accents."
+SHOT search-empty-1440
+NEWSLETTER email forms: 1
+NEWSLETTER invalid feedback: ["Cette adresse e-mail ne semble pas valide"]
+SHOT newsletter-invalid-1440
+NEWSLETTER valid feedback: ["Thanks for coming, but there is nothing more we need to talk abou","Merci — vous êtes bien inscrit(e) à la lettre d’Eklipse"]
+SHOT newsletter-valid-1440
+DONE-FULL
+{
+ "perf": {
+  "domContentLoadedMs": 494,
+  "loadMs": 953,
+  "lcpMs": null,
+  "firstPaintMs": null,
+  "fcpMs": 547
+ },
+ "home-1440": {
+  "overflow": false,
+  "scrollW": 1440,
+  "imgs": 29,
+  "noAlt": 0,
+  "emptyAlt": 14,
+  "gradients": 7,
+  "gold": 0,
+  "canvas": true,
+  "lang": "fr",
+  "consoleErrors": [],
+  "failedRequests": [
+   "https://eklipsemagazine.fr/wp-content/uploads/2026/12/28587831.jpeg :: SEC_ERROR_UNKNOWN_ISSUER",
+   "http://localhost:3107/this-slug-does-not-exist-xyz/ :: HTTP 404"
+  ]
+ },
+ "articleBodyWidth1440": 687,
+ "unknownSlug": {
+  "status": 404
+ },
+ "home-768": {
+  "overflow": false,
+  "scrollW": 768,
+  "imgs": 29,
+  "noAlt": 0,
+  "emptyAlt": 14,
+  "gradients": 7,
+  "gold": 0,
+  "canvas": true,
+  "lang": "fr",
+  "consoleErrors": [],
+  "failedRequests": [
+   "https://eklipsemagazine.fr/wp-content/uploads/2026/12/28587831.jpeg :: SEC_ERROR_UNKNOWN_ISSUER",
+   "http://localhost:3107/this-slug-does-not-exist-xyz/ :: HTTP 404"
+  ]
+ },
+ "home-390": {
+  "overflow": false,
+  "scrollW": 390,
+  "imgs": 29,
+  "noAlt": 0,
+  "emptyAlt": 14,
+  "gradients": 7,
+  "gold": 0,
+  "canvas": true,
+  "lang": "fr",
+  "consoleErrors": [],
+  "failedRequests": [
+   "https://eklipsemagazine.fr/wp-content/uploads/2026/12/28587831.jpeg :: SEC_ERROR_UNKNOWN_ISSUER",
+   "http://localhost:3107/this-slug-does-not-exist-xyz/ :: HTTP 404"
+  ]
+ },
+ "articleBodyWidth390": 342,
+ "diorNits": {
+  "webpLines": 0,
+  "credits": 2,
+  "gettyTotal": 2,
+  "idxs": [
+   "how event with dazzling lights and a captivated audience. — Crédits : Getty Images |  | Dans le décor ma",
+   "éatrice Sybil Connolly et retour aux sources personnelles. |  | Crédits : Getty Images |  | Le temps d’une s"
+  ]
+ },
+ "i18n": {
+  "before": {
+   "lang": "fr",
+   "h1": "Chez Dior, un hommage à l’Irlande au cœur du Trinity College",
+   "nav": "BEAUTÉ GASTRONOMIE LIFESTYLE IN&OUT BLOG"
+  },
+  "afterEN": {
+   "lang": "en",
+   "h1": "At Dior, a tribute to Ireland at the heart of Trinity College",
+   "nav": "BEAUTY GOURMET LIFESTYLE IN&OUT BLOG"
+  },
+  "afterFR": "fr",
+  "consoleErrors": []
+ },
+ "mobileMenu": {
+  "burgerCount": 1,
+  "expanded": "true",
+  "dialogVisible": true,
+  "afterClose": 0,
+  "consoleErrors": []
+ },
+ "search": {
+  "diorLinks": 0,
+  "diorText": "EKLIPSE MAGAZINE\n\nRecherche\nUn lieu, un sujet, un nom…\n\nRecherche dans les 56 articles du magazine — insensible aux accents.",
+  "emptyText": "EKLIPSE MAGAZINE\n\nRecherche\nUn lieu, un sujet, un nom…\n\nRecherche dans les 56 articles du magazine — insensible aux accents."
+ },
+ "newsletter": {
+  "formCount": 1,
+  "afterInvalid": [
+   "Cette adresse e-mail ne semble pas valide"
+  ],
+  "afterValid": [
+   "Thanks for coming, but there is nothing more we need to talk abou",
+   "Merci — vous êtes bien inscrit(e) à la lettre d’Eklipse"
+  ]
+ }
+}

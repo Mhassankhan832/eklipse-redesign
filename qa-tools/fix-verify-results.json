@@ -1,0 +1,70 @@
+{
+  "noWebgl": {
+    "header": true,
+    "h1": "Chez Dior, un hommage à l’Irlande au cœur du Trinity College",
+    "bodyTextLen": 8416,
+    "couldntLoad": false,
+    "canvas": false,
+    "cssDisc": null,
+    "overflow": false,
+    "imgs": 29,
+    "emptyAlt": 0,
+    "consoleErrors": []
+  },
+  "home-1440": {
+    "overflow": false,
+    "scrollW": 1440,
+    "innerW": 1440,
+    "imgs": 29,
+    "emptyAlt": 0,
+    "noAlt": 0,
+    "canvas": true,
+    "h1": "Chez Dior, un hommage à l’Irlande au cœur du Trinity College",
+    "bodyTextLen": 8416,
+    "consoleErrors": [],
+    "failedRequests": []
+  },
+  "home-768": {
+    "overflow": false,
+    "scrollW": 768,
+    "innerW": 768,
+    "imgs": 29,
+    "emptyAlt": 0,
+    "noAlt": 0,
+    "canvas": true,
+    "h1": "Chez Dior, un hommage à l’Irlande au cœur du Trinity College",
+    "bodyTextLen": 8375,
+    "consoleErrors": [],
+    "failedRequests": []
+  },
+  "home-390": {
+    "overflow": false,
+    "scrollW": 390,
+    "innerW": 390,
+    "imgs": 29,
+    "emptyAlt": 0,
+    "noAlt": 0,
+    "canvas": true,
+    "h1": "Chez Dior, un hommage à l’Irlande au cœur du Trinity College",
+    "bodyTextLen": 8375,
+    "consoleErrors": [],
+    "failedRequests": []
+  },
+  "en1440": {
+    "h1": "At Dior, a tribute to Ireland at the heart of Trinity College",
+    "consoleErrors": []
+  },
+  "diorNits": {
+    "webpLines": 0,
+    "credits": 1,
+    "idxs": [
+      "éatrice Sybil Connolly et retour aux sources personnelles. |  | Crédits : Getty Images |  | Le temps d’une s"
+    ]
+  },
+  "searchQ": {
+    "inputValue": "Dior",
+    "statusLine": "12 résultat(s) — « Dior »",
+    "cards": 12,
+    "snippet": "EKLIPSE MAGAZINE\n\nRecherche\nUn lieu, un sujet, un nom…\n\nRecherche dans les 56 articles du magazine — insensible aux accents.\n\n12 résultat(s) — « Dior »\n\nIN&OUT — 5 DÉCEMBRE 2026\n\n01Chez Dior, un homma"
+  }
+}

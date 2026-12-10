@@ -1,0 +1,82 @@
+DOM home-1440: overflow=false scrollW=1440 innerW=1440 imgs=0 noAlt=0 emptyAlt=0 gradients=0 goldHits=0 canvas=false canvasCount=0 lang=
+  NAV: ""
+PERF home-1440: {"domContentLoaded":526,"load":2359,"lcpMs":null,"firstPaint":null,"firstContentfulPaint":532,"heroResources":[]}
+CANVAS timing: {"hasCanvasAtAudit":false,"nowMs":4439}
+SHOT home-1440-top
+SHOT home-1440-mid
+SHOT home-1440-footer
+CONSOLE home-1440: 4 [
+  'THREE.WebGLRenderer: A WebGL context could not be created. Reason:  WebGL creation failed: \n' +
+    '* AllowWebgl2:false restricts context creation on this system. ()',
+  'THREE.WebGLRenderer: A WebGL context could not be created. Reason:  WebGL creation failed: \n' +
+    '* AllowWebgl2:false restricts context creation on this system. ()',
+  'THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.',
+  'PAGEERROR: THREE.WebGLRenderer: Error creating WebGL context.'
+]
+FAILED-REQ home-1440: 0 []
+SHOT category-beaute-1440-top
+DOM category-1440: overflow=false scrollW=1440
+SHOT article-dior-1440-top
+DOM article-1440: overflow=false bodyWidthPx=687 bodyClass=article-body
+SHOT article-dior-1440-mid
+UNKNOWN SLUG: httpStatus=404 visibleText="BEAUTÉ\nGASTRONOMIE\nLIFESTYLE\nIN&OUT\nBLOG\nFR\nEN\n404\nThis page could not be found.\n\nEklipse Magazine est un magazine en ligne consacré au voyage, à la culture, à la mode et à la gastronomie.\n\ninfo@eklipsemagazine.fr\n\nRUBRIQUES\nBeauté (7)\nGastronomie (6)\nLifestyle (31)\nIn&Out (12)\nTous les articles (56)\nPAGES\nÀ propos\nCollaborations\nContact\nAuteurs\nPolitique de confidentialité\nRÉDUIRE LES ANIMATIONS\n\n© 2026 Eklipse Magazine — Beauté · Gastronomie · Lifestyle · In&Out\n\nBeauté · Gastronomie · Lifestyle · In&Out"
+DOM home-768: overflow=false scrollW=768 innerW=768 imgs=0 noAlt=0 emptyAlt=0 gradients=0 goldHits=0 canvas=false canvasCount=0 lang=
+  NAV: ""
+SHOT home-768-top
+SHOT home-768-mid
+SHOT home-768-footer
+CONSOLE home-768: 4 [
+  'THREE.WebGLRenderer: A WebGL context could not be created. Reason:  WebGL creation failed: \n' +
+    '* AllowWebgl2:false restricts context creation on this system. ()',
+  'THREE.WebGLRenderer: A WebGL context could not be created. Reason:  WebGL creation failed: \n' +
+    '* AllowWebgl2:false restricts context creation on this system. ()',
+  'THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.',
+  'PAGEERROR: THREE.WebGLRenderer: Error creating WebGL context.'
+]
+FAILED-REQ home-768: 0 []
+SHOT category-beaute-768-top
+DOM category-768: overflow=false scrollW=768
+SHOT article-dior-768-top
+DOM article-768: overflow=false bodyWidthPx=687 bodyClass=article-body
+SHOT article-dior-768-mid
+UNKNOWN SLUG: httpStatus=404 visibleText="FR\nEN\n404\nThis page could not be found.\n\nEklipse Magazine est un magazine en ligne consacré au voyage, à la culture, à la mode et à la gastronomie.\n\ninfo@eklipsemagazine.fr\n\nRUBRIQUES\nBeauté (7)\nGastronomie (6)\nLifestyle (31)\nIn&Out (12)\nTous les articles (56)\nPAGES\nÀ propos\nCollaborations\nContact\nAuteurs\nPolitique de confidentialité\nRÉDUIRE LES ANIMATIONS\n\n© 2026 Eklipse Magazine — Beauté · Gastronomie · Lifestyle · In&Out\n\nBeauté · Gastronomie · Lifestyle · In&Out"
+DOM home-390: overflow=false scrollW=390 innerW=390 imgs=0 noAlt=0 emptyAlt=0 gradients=0 goldHits=0 canvas=false canvasCount=0 lang=
+  NAV: ""
+SHOT home-390-top
+SHOT home-390-mid
+SHOT home-390-footer
+CONSOLE home-390: 4 [
+  'THREE.WebGLRenderer: A WebGL context could not be created. Reason:  WebGL creation failed: \n' +
+    '* AllowWebgl2:false restricts context creation on this system. ()',
+  'THREE.WebGLRenderer: A WebGL context could not be created. Reason:  WebGL creation failed: \n' +
+    '* AllowWebgl2:false restricts context creation on this system. ()',
+  'THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.',
+  'PAGEERROR: THREE.WebGLRenderer: Error creating WebGL context.'
+]
+FAILED-REQ home-390: 0 []
+SHOT category-beaute-390-top
+DOM category-390: overflow=false scrollW=390
+SHOT article-dior-390-top
+DOM article-390: overflow=false bodyWidthPx=342 bodyClass=article-body
+SHOT article-dior-390-mid
+UNKNOWN SLUG: httpStatus=404 visibleText="FR\nEN\n404\nThis page could not be found.\n\nEklipse Magazine est un magazine en ligne consacré au voyage, à la culture, à la mode et à la gastronomie.\n\ninfo@eklipsemagazine.fr\n\nRUBRIQUES\nBeauté (7)\nGastronomie (6)\nLifestyle (31)\nIn&Out (12)\nTous les articles (56)\nPAGES\nÀ propos\nCollaborations\nContact\nAuteurs\nPolitique de confidentialité\nRÉDUIRE LES ANIMATIONS\n\n© 2026 Eklipse Magazine — Beauté · Gastronomie · Lifestyle · In&Out\n\nBeauté · Gastronomie · Lifestyle · In&Out"
+DIOR NITS: bare .webp lines=0 []
+DIOR NITS: "Crédits : Getty Images" count=2 | "Getty Images" total=2
+I18N before: lang= firstHeading="" nav=""
+I18N EN button count: 0
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('header button').filter({ hasText: 'EN' }).first()
+
+    at /home/hatch/workspace/eklipse-redesign/qa-tools/qa.mjs:166:17 {
+  log: [
+    "  - waiting for locator('header button').filter({ hasText: 'EN' }).first()"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.1

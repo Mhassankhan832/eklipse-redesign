@@ -1,0 +1,130 @@
+[
+  {
+    "id": 95,
+    "name": "Beauté",
+    "slug": "beaute",
+    "count": 0,
+    "description": "",
+    "link": "https://eklipsemagazine.fr/category/beaute/"
+  },
+  {
+    "id": 16,
+    "name": "Beauty",
+    "slug": "beauty",
+    "count": 7,
+    "description": "A category description is a paragraph or two of content on the page representing an entire category of blog posts",
+    "link": "https://eklipsemagazine.fr/category/beauty/"
+  },
+  {
+    "id": 17,
+    "name": "Cooking",
+    "slug": "cooking",
+    "count": 5,
+    "description": "A category description is a paragraph or two of content on the page representing an entire category of blog posts",
+    "link": "https://eklipsemagazine.fr/category/cooking/"
+  },
+  {
+    "id": 90,
+    "name": "Culture",
+    "slug": "culture",
+    "count": 2,
+    "description": "",
+    "link": "https://eklipsemagazine.fr/category/culture/"
+  },
+  {
+    "id": 18,
+    "name": "Fashion",
+    "slug": "fashion",
+    "count": 11,
+    "description": "A category description is a paragraph or two of content on the page representing an entire category of blog posts",
+    "link": "https://eklipsemagazine.fr/category/fashion/"
+  },
+  {
+    "id": 93,
+    "name": "Fashion Week",
+    "slug": "fashion-week",
+    "count": 1,
+    "description": "",
+    "link": "https://eklipsemagazine.fr/category/fashion-week/"
+  },
+  {
+    "id": 91,
+    "name": "Food",
+    "slug": "food",
+    "count": 1,
+    "description": "",
+    "link": "https://eklipsemagazine.fr/category/food/"
+  },
+  {
+    "id": 96,
+    "name": "Gastronomie",
+    "slug": "gastronomie",
+    "count": 0,
+    "description": "",
+    "link": "https://eklipsemagazine.fr/category/gastronomie/"
+  },
+  {
+    "id": 97,
+    "name": "In&amp;Out",
+    "slug": "in-out",
+    "count": 0,
+    "description": "",
+    "link": "https://eklipsemagazine.fr/category/in-out/"
+  },
+  {
+    "id": 19,
+    "name": "Lifestyle",
+    "slug": "lifestyle",
+    "count": 11,
+    "description": "A category description is a paragraph or two of content on the page representing an entire category of blog posts",
+    "link": "https://eklipsemagazine.fr/category/lifestyle/"
+  },
+  {
+    "id": 94,
+    "name": "Mode",
+    "slug": "mode",
+    "count": 1,
+    "description": "",
+    "link": "https://eklipsemagazine.fr/category/mode/"
+  },
+  {
+    "id": 20,
+    "name": "Motherhood",
+    "slug": "motherhood",
+    "count": 9,
+    "description": "A category description is a paragraph or two of content on the page representing an entire category of blog posts",
+    "link": "https://eklipsemagazine.fr/category/motherhood/"
+  },
+  {
+    "id": 21,
+    "name": "Popular",
+    "slug": "popular",
+    "count": 6,
+    "description": "A category description is a paragraph or two of content on the page representing an entire category of items for sale",
+    "link": "https://eklipsemagazine.fr/category/popular/"
+  },
+  {
+    "id": 22,
+    "name": "Traveling",
+    "slug": "traveling",
+    "count": 7,
+    "description": "A category description is a paragraph or two of content on the page representing an entire category of blog posts",
+    "link": "https://eklipsemagazine.fr/category/traveling/"
+  },
+  {
+    "id": 1,
+    "name": "Uncategorized",
+    "slug": "uncategorized",
+    "count": 0,
+    "description": "",
+    "link": "https://eklipsemagazine.fr/category/uncategorized/"
+  },
+  {
+    "id": 92,
+    "name": "Voyage",
+    "slug": "voyage",
+    "count": 2,
+    "description": "",
+    "link": "https://eklipsemagazine.fr/category/voyage/"
+  }
+]
