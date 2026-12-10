@@ -33,7 +33,7 @@ export default function CategoryGrid({ posts }: { posts: PostSummary[] }) {
           <button
             type="button"
             onClick={() => setVisible((v) => v + PAGE)}
-            className="min-h-12 border border-ink px-8 text-xs font-semibold tracking-[0.25em] uppercase transition-colors hover:bg-oxblood hover:text-paper"
+            className="min-h-12 border border-ink px-8 text-xs font-semibold tracking-[0.25em] uppercase transition-colors hover:bg-accent hover:text-paper"
           >
             {t("loadMore")} ({rest.length - visible})
           </button>

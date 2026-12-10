@@ -24,7 +24,7 @@ export default function StaticPage({ slug, kicker }: { slug: string; kicker: str
   return (
     <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10 lg:py-24">
       <header className="mx-auto max-w-3xl border-b border-ink pb-8 text-center">
-        <p className="text-xs font-semibold tracking-[0.25em] text-oxblood uppercase">{kicker}</p>
+        <p className="text-xs font-semibold tracking-[0.25em] text-accent uppercase">{kicker}</p>
         <h1 className="font-display mt-3 text-4xl font-black sm:text-5xl">{title}</h1>
       </header>
       <div className="mx-auto mt-10 max-w-[68ch] space-y-6 text-base leading-[1.7]">
@@ -35,7 +35,7 @@ export default function StaticPage({ slug, kicker }: { slug: string; kicker: str
             </h2>
           ) : p.startsWith("ITEM") ? (
             <p key={i} className="pl-4">
-              <span className="text-oxblood">— </span>
+              <span className="text-accent">— </span>
               {p.slice(4).trim()}
             </p>
           ) : (

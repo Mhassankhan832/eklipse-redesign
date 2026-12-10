@@ -3,7 +3,7 @@
 import { IMAGE_MAP } from "./image-map";
 import { REMOTE_IMAGE_MAP } from "./image-map-remote";
 import type { LiveCategorySlug } from "../data/site";
-import { SITE_URL } from "../data/site";
+import { LIVE_CATEGORIES, SITE_URL } from "../data/site";
 
 export interface ApiCategory {
   id: number;
@@ -162,6 +162,19 @@ export function mapPostToLiveCategory(post: {
     if (mapped) return mapped;
   }
   return "lifestyle";
+}
+
+/** Live (French + English) category names for a post's mapped category.
+ * Search haystacks must include these: the WP export's category names are
+ * English ("Beauty"), so a French query like "beauté" would otherwise
+ * match nothing. */
+export function liveCategoryNames(post: {
+  slug: string;
+  categories: ApiCategory[];
+}): string {
+  const slug = mapPostToLiveCategory(post);
+  const cat = LIVE_CATEGORIES.find((c) => c.slug === slug);
+  return cat ? `${cat.nameFr} ${cat.nameEn}` : slug;
 }
 
 /** Accent-insensitive fold for search: "beauté" matches "beaute". */

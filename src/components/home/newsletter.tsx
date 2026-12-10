@@ -4,8 +4,9 @@ import { useState, type FormEvent } from "react";
 import { useT } from "@/lib/lang";
 import Reveal from "@/components/ui/reveal";
 
-// Newsletter — validated, POSTs to /api/newsletter which appends the
-// address to data/subscribers.json (real local store, no fake success).
+// v3 newsletter — LIGHT band (accent-soft tint), ink text. Validated, POSTs
+// to /api/newsletter which appends the address to data/subscribers.json
+// (real local store, no fake success).
 export default function Newsletter() {
   const t = useT();
   const [email, setEmail] = useState("");
@@ -13,7 +14,7 @@ export default function Newsletter() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email.trim())) {
       setState("error");
       return;
     }
@@ -31,24 +32,24 @@ export default function Newsletter() {
   };
 
   return (
-    <section aria-label={t("newsletterTitle")} className="bg-ink text-paper">
+    <section aria-label={t("newsletterTitle")} className="bg-accent-soft">
       <div className="mx-auto max-w-7xl px-6 py-20 lg:px-10 lg:py-24">
         <Reveal>
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <p className="text-xs font-semibold tracking-[0.25em] text-oxblood-bright uppercase">
-                03
+              <p className="text-xs font-semibold tracking-[0.25em] text-accent uppercase">
+                03 — {t("newsletterTitle")}
               </p>
-              <h2 className="font-display mt-3 text-3xl font-bold sm:text-4xl">
+              <h2 className="font-display mt-3 text-3xl font-bold text-ink sm:text-4xl">
                 {t("newsletterTitle")}
               </h2>
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-white/70">
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
                 {t("newsletterText")}
               </p>
             </div>
             <div className="lg:col-span-5">
               {state === "done" ? (
-                <p role="status" className="border border-oxblood-bright p-6 text-sm leading-relaxed">
+                <p role="status" className="border border-accent-line bg-paper p-6 text-sm leading-relaxed text-ink">
                   {t("subscribed")}
                 </p>
               ) : (
@@ -66,19 +67,19 @@ export default function Newsletter() {
                     }}
                     placeholder={t("newsletterPlaceholder")}
                     aria-invalid={state === "error"}
-                    className="min-h-12 flex-1 border border-white/40 bg-transparent px-4 text-sm text-paper placeholder:text-white/50 focus:border-paper focus:outline-none"
+                    className="min-h-12 flex-1 border border-hairline bg-paper px-4 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={state === "busy"}
-                    className="min-h-12 bg-oxblood px-6 text-xs font-semibold tracking-[0.25em] text-paper uppercase transition-colors hover:bg-oxblood-bright disabled:opacity-60"
+                    className="min-h-12 bg-accent px-6 text-xs font-semibold tracking-[0.25em] text-white uppercase transition-colors hover:bg-accent-strong disabled:opacity-60"
                   >
                     {t("subscribe")}
                   </button>
                 </form>
               )}
               {state === "error" && (
-                <p role="alert" className="mt-3 text-sm text-oxblood-bright">
+                <p role="alert" className="mt-3 text-sm font-semibold text-accent">
                   {t("newsletterError")}
                 </p>
               )}

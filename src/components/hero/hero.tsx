@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -10,39 +10,36 @@ import { motion, useMotionValue, useSpring } from "motion/react";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { useLang, useT } from "@/lib/lang";
 import { useReducedMotion } from "@/lib/motion";
+import { FEATURED_POSTS } from "@/data/featured";
 import { FEATURED_TITLE_EN } from "@/data/site";
 import type { PostSummary } from "@/lib/post-utils";
-import { stripTitleTags } from "@/lib/post-utils";
-
-// Lazy 3D — ssr:false, canvas only; a static CSS disc shows underneath
-// (and alone when WebGL is unavailable or motion is reduced).
-const EclipseDisc = dynamic(() => import("./eclipse-disc"), { ssr: false });
+import { formatDate, imageFor, stripTitleTags } from "@/lib/post-utils";
+import { displayTitle } from "@/components/article/article-card";
 
 gsap.registerPlugin(ScrollTrigger);
 
+// v3 cover-story hero — classic high-end magazine hero, light background.
+// Large Dior Fall 2027 image, serif headline, kicker, date/location meta,
+// CTA. NO 3D, NO eclipse disc, NO black hero. GSAP: kinetic headline
+// (word-by-word), parallax on the image (transform only, scrub).
 export default function Hero({ heroPost }: { heroPost: PostSummary }) {
   const t = useT();
   const lang = useLang();
   const reduced = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
-  const headlineRef = useRef<HTMLHeadingElement>(null);
-  const progressRef = useRef(0); // scroll phase: 0 = full white, 0.5 = totality
-  const discWrapRef = useRef<HTMLDivElement>(null);
+  const imageWrapRef = useRef<HTMLDivElement>(null);
 
   const title =
     lang === "en"
       ? FEATURED_TITLE_EN[heroPost.slug] ?? stripTitleTags(heroPost.title)
       : stripTitleTags(heroPost.title);
   const words = title.split(" ");
+  const img = heroPost.featuredImage;
+  const nextThree = FEATURED_POSTS.filter((p) => p.slug !== heroPost.slug).slice(0, 3);
 
-  // GSAP: kinetic headline reveal (word-by-word, power3.out) + ScrollTrigger
-  // scrub driving the eclipse disc (scrub: 1, ~150vh of scroll distance).
   useGSAP(
     () => {
-      if (reduced) {
-        progressRef.current = 0.5; // totality frame, static
-        return;
-      }
+      if (reduced) return;
       const ctx = gsap.context(() => {
         gsap.fromTo(
           ".hero-word",
@@ -58,15 +55,33 @@ export default function Hero({ heroPost }: { heroPost: PostSummary }) {
         gsap.fromTo(
           ".hero-fade",
           { opacity: 0, y: 16 },
-          { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", stagger: 0.12, delay: 0.5 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.8,
+            ease: "power3.out",
+            stagger: 0.12,
+            delay: 0.5,
+          },
         );
-        ScrollTrigger.create({
-          trigger: sectionRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: 1,
-          onUpdate: (self) => {
-            progressRef.current = self.progress;
+        gsap.fromTo(
+          ".hero-image",
+          { scale: 1.06 },
+          {
+            scale: 1,
+            duration: 1.4,
+            ease: "power3.out",
+            delay: 0.3,
+          },
+        );
+        gsap.to(imageWrapRef.current, {
+          yPercent: -6,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
           },
         });
       }, sectionRef);
@@ -84,65 +99,128 @@ export default function Hero({ heroPost }: { heroPost: PostSummary }) {
   return (
     <section
       ref={sectionRef}
-      aria-label={t("eclipseAlt")}
-      className="relative overflow-hidden bg-ink text-paper"
-      style={{ minHeight: "150vh" }}
+      aria-label={t("featured")}
+      className="relative overflow-hidden bg-paper"
     >
-      <div className="sticky top-0 flex h-screen flex-col">
-        {/* 3D disc layer (lazy) + static CSS-disc fallback underneath */}
-        <div ref={discWrapRef} className="absolute inset-0" aria-hidden="true">
-          <div className="absolute top-[28%] left-1/2 size-[48vh] -translate-x-1/2 -translate-y-1/2 rounded-full bg-paper">
-            <div className="absolute inset-0 -translate-x-[38%] rounded-full bg-ink" />
-            <div className="absolute -inset-3 rounded-full border border-oxblood-bright/70" />
+      <div className="mx-auto max-w-7xl px-6 pt-10 lg:px-10 lg:pt-14">
+        {/* Kicker row — Vogue cover-line pattern */}
+        <p className="hero-fade flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold tracking-[0.25em] text-accent uppercase">
+          <span>{t("heroKicker")}</span>
+          <span aria-hidden="true" className="inline-block size-1.5 rounded-full bg-accent" />
+          <span className="text-muted normal-case tracking-normal">
+            {formatDate(heroPost.date, lang)} · Dublin
+          </span>
+        </p>
+
+        <div className="mt-6 grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            {/* Kinetic headline — word-by-word, overflow-hidden line masks */}
+            <h1 className="font-display text-[2.75rem] leading-[1.05] font-bold text-ink sm:text-6xl lg:text-[4.5rem]">
+              {words.map((w, i) => (
+                <span
+                  key={i}
+                  className="inline-block overflow-hidden pb-1 align-bottom"
+                >
+                  <span className="hero-word inline-block will-change-transform">
+                    {w}
+                    {i < words.length - 1 ? " " : ""}
+                  </span>
+                </span>
+              ))}
+            </h1>
+
+            <p className="hero-fade mt-6 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
+              {heroPost.excerpt.replace(/<[^>]+>/g, "")}
+            </p>
+
+            <div className="hero-fade mt-8 flex flex-wrap items-center gap-5">
+              <motion.div
+                style={{ x: sx, y: sy }}
+                onMouseMove={(e) => {
+                  if (reduced) return;
+                  const r = e.currentTarget.getBoundingClientRect();
+                  mx.set((e.clientX - r.left - r.width / 2) * 0.15);
+                  my.set((e.clientY - r.top - r.height / 2) * 0.15);
+                }}
+                onMouseLeave={() => {
+                  mx.set(0);
+                  my.set(0);
+                }}
+              >
+                <Link
+                  href={`/${heroPost.slug}/`}
+                  className="inline-flex min-h-12 items-center gap-2 bg-accent px-6 text-xs font-semibold tracking-[0.2em] text-white uppercase transition-colors hover:bg-accent-strong"
+                >
+                  {t("heroCta")}
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </motion.div>
+              <Link
+                href="/category/in-out/"
+                className="link-sweep text-sm font-semibold text-accent"
+              >
+                {lang === "fr" ? "Toutes les rubriques" : "All sections"}
+              </Link>
+            </div>
           </div>
-          {!reduced && <EclipseDisc progressRef={progressRef} reduced={reduced} />}
+
+          {/* Right rail — "À la une" numbered mini-list (The Cut pattern) */}
+          <aside aria-label={t("featured")} className="hero-fade lg:col-span-4">
+            <div className="border-t-2 border-ink pt-4 lg:border-t-0 lg:border-l lg:border-hairline lg:pl-8 lg:pt-0">
+              <p className="text-xs font-semibold tracking-[0.25em] text-accent uppercase">
+                {t("featured")}
+              </p>
+              <ol className="mt-4 space-y-5">
+                {nextThree.map((p, i) => (
+                  <li key={p.slug} className="group">
+                    <Link href={`/${p.slug}/`} className="flex gap-4">
+                      <span className="font-display text-2xl font-bold text-accent/40 transition-colors group-hover:text-accent">
+                        {String(i + 2).padStart(2, "0")}
+                      </span>
+                      <span>
+                        <span className="font-display block text-base leading-snug font-bold group-hover:text-accent">
+                          {displayTitle(p, lang)}
+                        </span>
+                        <span className="mt-1 block text-xs text-muted">
+                          {formatDate(p.date, lang)}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </aside>
         </div>
 
-        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-6 pb-16 lg:px-10 lg:pb-20">
-          <p className="hero-fade text-xs font-semibold tracking-[0.3em] text-oxblood-bright uppercase">
-            {t("heroKicker")}
-          </p>
-          <h1
-            ref={headlineRef}
-            className="font-display mt-4 max-w-5xl text-[clamp(2.5rem,7vw,5.5rem)] leading-[1.05] font-black"
+        {/* Cover image — large, light, parallax; caption band below */}
+        <figure className="hero-fade mt-10 lg:mt-14">
+          <div
+            ref={imageWrapRef}
+            className="relative overflow-hidden border border-hairline will-change-transform"
           >
-            {words.map((w, i) => (
-              <span key={i} className="inline-block overflow-hidden pb-1 align-bottom">
-                <span className="hero-word inline-block will-change-transform">
-                  {w}
-                  {i < words.length - 1 ? " " : ""}
-                </span>
-              </span>
-            ))}
-          </h1>
-          <div className="hero-fade mt-8 flex flex-wrap items-center gap-6">
-            <motion.div
-              style={{ x: reduced ? 0 : sx, y: reduced ? 0 : sy }}
-              onMouseMove={(e) => {
-                if (reduced) return;
-                const r = e.currentTarget.getBoundingClientRect();
-                mx.set((e.clientX - (r.left + r.width / 2)) * 0.3);
-                my.set((e.clientY - (r.top + r.height / 2)) * 0.3);
-              }}
-              onMouseLeave={() => {
-                mx.set(0);
-                my.set(0);
-              }}
-            >
-              <Link
-                href={`/${heroPost.slug}/`}
-                className="inline-flex min-h-12 items-center gap-3 border border-paper bg-oxblood px-6 text-xs font-semibold tracking-[0.25em] text-paper uppercase transition-colors hover:bg-oxblood-bright"
-              >
-                {t("heroCta")}
-                <ArrowRight className="size-4" />
-              </Link>
-            </motion.div>
-            <span className="flex items-center gap-2 text-xs tracking-[0.25em] text-white/60 uppercase">
-              <ArrowDown className="size-4 animate-bounce" />
-              {t("heroScroll")}
-            </span>
+            <Image
+              src={imageFor(heroPost.slug, true)}
+              alt={img?.alt || title}
+              width={img?.full_width ?? img?.width ?? 1600}
+              height={img?.full_height ?? img?.height ?? 1067}
+              sizes="(max-width: 1024px) 100vw, 80vw"
+              priority
+              className="hero-image aspect-[16/10] h-auto w-full object-cover will-change-transform"
+            />
           </div>
-        </div>
+          <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-2 text-sm text-muted">
+            <span>{img?.alt || title}</span>
+            <span className="text-xs tracking-[0.2em] uppercase">
+              {lang === "fr" ? "Photographie — Défilé Dior" : "Photograph — Dior show"}
+            </span>
+          </figcaption>
+        </figure>
+
+        <p className="hero-fade mt-10 flex items-center justify-center gap-2 pb-10 text-xs font-semibold tracking-[0.25em] text-muted uppercase">
+          {t("heroScroll")}
+          <ArrowDown className="size-4 animate-bounce" aria-hidden="true" />
+        </p>
       </div>
     </section>
   );

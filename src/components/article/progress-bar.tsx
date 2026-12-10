@@ -40,7 +40,7 @@ export default function ProgressBar() {
     >
       <div
         ref={barRef}
-        className="h-full w-full origin-left bg-oxblood will-change-transform"
+        className="h-full w-full origin-left bg-accent will-change-transform"
       />
     </div>
   );

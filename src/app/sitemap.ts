@@ -4,7 +4,6 @@ import { LIVE_CATEGORIES, SITE_URL } from "@/data/site";
 
 const STATIC = [
   "",
-  "blog/",
   "search/",
   "about/",
   "collaborations/",

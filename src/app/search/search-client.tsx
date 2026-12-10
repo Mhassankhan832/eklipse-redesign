@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Search as SearchIcon } from "lucide-react";
 import { useLang, useT } from "@/lib/lang";
-import { fold } from "@/lib/post-utils";
+import { fold, liveCategoryNames } from "@/lib/post-utils";
 import ArticleCard from "@/components/article/article-card";
 import type { Post } from "@/lib/content";
 
@@ -19,7 +19,7 @@ export default function SearchClient({ posts, initialQ = "" }: { posts: Post[]; 
     if (!query) return null;
     return posts.filter((p) => {
       const hay = fold(
-        `${p.title} ${p.excerpt} ${p.content} ${p.categories.map((c) => c.name).join(" ")}`,
+        `${p.title} ${p.excerpt} ${p.content} ${p.categories.map((c) => c.name).join(" ")} ${liveCategoryNames(p)}`,
       );
       return query.split(/\s+/).every((w) => hay.includes(w));
     });
@@ -32,7 +32,7 @@ export default function SearchClient({ posts, initialQ = "" }: { posts: Post[]; 
         onSubmit={(e) => e.preventDefault()}
         className="mx-auto mt-10 flex max-w-2xl items-center gap-3 border border-ink px-4"
       >
-        <SearchIcon className="size-5 shrink-0 text-smoke" aria-hidden="true" />
+        <SearchIcon className="size-5 shrink-0 text-muted" aria-hidden="true" />
         <label htmlFor="search-input" className="sr-only">
           {t("searchPlaceholder")}
         </label>
@@ -43,10 +43,10 @@ export default function SearchClient({ posts, initialQ = "" }: { posts: Post[]; 
           onChange={(e) => setQ(e.target.value)}
           placeholder={t("searchPlaceholder")}
           autoFocus
-          className="min-h-14 flex-1 bg-transparent text-base outline-none placeholder:text-smoke"
+          className="min-h-14 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
         />
       </form>
-      <p className="mt-4 text-center text-sm text-smoke">{t("searchHint")}</p>
+      <p className="mt-4 text-center text-sm text-muted">{t("searchHint")}</p>
 
       {results === null ? null : results.length === 0 ? (
         <p role="status" className="mx-auto mt-16 max-w-xl border-y border-ink/15 py-10 text-center text-lg">

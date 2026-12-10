@@ -23,12 +23,15 @@ export {
 } from "./post-utils";
 import {
   getImageMap,
+  imageFor,
   mapPostToLiveCategory,
   plainText,
+  summarize,
   type ApiCategory,
   type FeaturedImage,
   type PostSummary,
 } from "./post-utils";
+import { altFor } from "./alt-overrides";
 
 export interface Post {
   id: number;
@@ -75,6 +78,13 @@ export function getPageBySlug(slug: string): PageEntry | undefined {
 
 export function getAllSlugs(): string[] {
   return allPosts.map((p) => p.slug);
+}
+
+/** Slim search index for the header modal — titles/excerpts/categories only
+ * (28 KB), so the client bundle never carries the 1.5 MB posts.json bodies.
+ * Full-text search stays on the /search/ page (server-rendered). */
+export function getSearchIndex(): PostSummary[] {
+  return allPosts.map(summarize);
 }
 
 /** The 7 real client blogs, in editorial order (summary fields only,
@@ -194,6 +204,19 @@ export function sanitizeContent(html: string): string {
   out = out.replace(/\s+on\w+="[^"]*"/gi, "");
   out = out.replace(/\s+on\w+='[^']*'/gi, "");
   out = out.replace(/href="javascript:[^"]*"/gi, 'href="#"');
+  // Waldorf: the body HTML embeds the old Marrakesh-pool file (20453463.*).
+  // Rewrite it to the tower image — the same replacement as the featured
+  // image (RESEARCH-v3.md §2) — and fix its filename alt. posts.json is
+  // untouched; this is a code-level rewrite of the rendered HTML.
+  out = out.replace(/<img[^>]*20453463[^>]*>/gi, (tag) => {
+    const tower = imageFor("waldorf-astoria-rabat", true);
+    let replaced = tag.replace(/src="[^"]*"/i, `src="${tower}"`);
+    replaced = replaced.replace(
+      /alt="[^"]*"/i,
+      `alt="${altFor("waldorf-astoria-rabat", "")}"`,
+    );
+    return replaced;
+  });
   // Rewrite remote image URLs to the active image map's file when a
   // file with the same basename exists there (local mode) — in remote
   // mode the map already holds the live-site URL, so sources stay live.

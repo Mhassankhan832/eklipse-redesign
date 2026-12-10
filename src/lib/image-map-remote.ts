@@ -2,7 +2,10 @@
 // Used ONLY when NEXT_PUBLIC_IMAGE_MODE=remote (Vercel preview without binary
 // assets in the repo). The live site's own media library serves the same files.
 export const REMOTE_IMAGE_MAP: Record<string, { image: string; full: string }> = {
-  "waldorf-astoria-rabat": { image: "https://eklipsemagazine.fr/wp-content/uploads/2026/12/20453463-768x1159.jpeg", full: "https://eklipsemagazine.fr/wp-content/uploads/2026/12/20453463.jpeg" },
+  // Waldorf — REPLACED (RESEARCH-v3.md §2): the live pool files were wrong
+  // (Marrakesh pool, not Rabat). Remote mode now hotlinks the Pexels photo
+  // of the Mohammed VI Tower by Diego F. Parra (Pexels License).
+  "waldorf-astoria-rabat": { image: "https://images.pexels.com/photos/25490487/pexels-photo-25490487/free-photo-of-mohammed-vi-tower.jpeg?auto=compress&cs=tinysrgb&w=1600", full: "https://images.pexels.com/photos/25490487/pexels-photo-25490487/free-photo-of-mohammed-vi-tower.jpeg?auto=compress&cs=tinysrgb&w=1600" },
   "bacha-coffee-galeries-lafayette": { image: "https://eklipsemagazine.fr/wp-content/uploads/2026/12/37549121-768x636.jpeg", full: "https://eklipsemagazine.fr/wp-content/uploads/2026/12/37549121.jpeg" },
   "golden-globes-2027-nommes": { image: "https://eklipsemagazine.fr/wp-content/uploads/2026/12/11702566-768x1156.jpeg", full: "https://eklipsemagazine.fr/wp-content/uploads/2026/12/11702566.jpeg" },
   "our-habitas-ras-abrouq-qatar": { image: "https://eklipsemagazine.fr/wp-content/uploads/2026/12/2504713-768x512.jpeg", full: "https://eklipsemagazine.fr/wp-content/uploads/2026/12/2504713.jpeg" },

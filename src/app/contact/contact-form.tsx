@@ -38,14 +38,14 @@ export default function ContactForm() {
 
   if (state === "done") {
     return (
-      <p role="status" className="border-2 border-oxblood p-6 text-base leading-relaxed">
+      <p role="status" className="border-2 border-accent p-6 text-base leading-relaxed">
         {t("contactSent")}
       </p>
     );
   }
 
   const inputCls =
-    "min-h-12 w-full border border-ink/30 bg-paper px-4 text-sm outline-none focus:border-oxblood";
+    "min-h-12 w-full border border-ink/30 bg-paper px-4 text-sm outline-none focus:border-accent";
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
       <div>
@@ -69,18 +69,18 @@ export default function ContactForm() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           rows={6}
-          className="w-full border border-ink/30 bg-paper px-4 py-3 text-sm outline-none focus:border-oxblood"
+          className="w-full border border-ink/30 bg-paper px-4 py-3 text-sm outline-none focus:border-accent"
         />
       </div>
       {state === "error" && (
-        <p role="alert" className="text-sm font-semibold text-oxblood">
+        <p role="alert" className="text-sm font-semibold text-accent">
           {t("newsletterError")} — {t("name")}, {t("email")} et {t("message")} (10 caractères minimum) sont requis.
         </p>
       )}
       <button
         type="submit"
         disabled={state === "busy"}
-        className="min-h-12 bg-ink px-8 text-xs font-semibold tracking-[0.25em] text-paper uppercase transition-colors hover:bg-oxblood disabled:opacity-60"
+        className="min-h-12 bg-accent px-8 text-xs font-semibold tracking-[0.25em] text-white uppercase transition-colors hover:bg-accent-strong disabled:opacity-60"
       >
         {t("send")}
       </button>

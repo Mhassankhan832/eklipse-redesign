@@ -16,7 +16,7 @@ gsap.registerPlugin(ScrollTrigger);
 // Homepage bento — the magicuidesign pattern: 12-col grid,
 // 1 large (8×2) + 2 tall (4×1) + 3 standard (4×1) + 1 wide (12×1).
 // Cards animate in with an 80ms stagger, y: 24 -> 0, once.
-// Spotlight: soft oxblood radial follow-spot on hover, desktop pointer only.
+// Spotlight: soft accent radial follow-spot on hover, desktop pointer only.
 // Tilt: small 3D tilt on hover via Motion (transform only).
 function SpotlightCard({
   children,
@@ -42,7 +42,7 @@ function SpotlightCard({
       whileHover={reduced ? undefined : { rotateX: 1.2, rotateY: -1.2 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
       style={{ transformPerspective: 900 }}
-      className={`bento-card group relative ${className}`}
+      className={`bento-card spotlight-border group relative bg-paper ${className}`}
     >
       <span
         aria-hidden="true"
@@ -96,7 +96,7 @@ export default function Bento() {
       <Reveal>
         <div className="flex items-end justify-between border-b border-ink pb-4">
           <h2 className="font-display text-3xl font-bold sm:text-4xl">{t("featured")}</h2>
-          <span className="font-display text-4xl font-black text-oxblood">01</span>
+          <span className="font-display text-4xl font-black text-accent">01</span>
         </div>
       </Reveal>
       <div ref={gridRef} className="mt-10 grid gap-8 lg:grid-cols-12">

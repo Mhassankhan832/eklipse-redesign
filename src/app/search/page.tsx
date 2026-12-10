@@ -32,7 +32,7 @@ export default function SearchPage({
   return (
     <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10 lg:py-24">
       <header className="text-center">
-        <p className="text-xs font-semibold tracking-[0.25em] text-oxblood uppercase">
+        <p className="text-xs font-semibold tracking-[0.25em] text-accent uppercase">
           Eklipse Magazine
         </p>
         <h1 className="font-display mt-3 text-4xl font-black sm:text-5xl">Recherche</h1>

@@ -7,6 +7,7 @@ import { MotionProvider } from "@/lib/motion";
 import SmoothScroll from "@/components/providers/smooth-scroll";
 import Header from "@/components/chrome/header";
 import Footer from "@/components/chrome/footer";
+import { getSearchIndex } from "@/lib/content";
 import { SITE_URL } from "@/data/site";
 import { logoAbsoluteUrl } from "@/lib/assets";
 
@@ -76,7 +77,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <MotionProvider>
           <LangProvider>
             <SmoothScroll>
-              <Header />
+              <Header searchIndex={getSearchIndex()} />
               <main className="flex-1">{children}</main>
               <Footer />
             </SmoothScroll>

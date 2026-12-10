@@ -21,25 +21,25 @@ export default function CategorySections() {
           <section
             key={cat.slug}
             aria-label={cat.nameFr}
-            className={ci % 2 === 1 ? "bg-mist" : "bg-paper"}
+            className={ci % 2 === 1 ? "bg-surface" : "bg-paper"}
           >
             <div className="mx-auto max-w-7xl px-6 py-20 lg:px-10 lg:py-24">
               <Reveal>
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink pb-4">
                   <div>
-                    <p className="text-xs font-semibold tracking-[0.25em] text-oxblood uppercase">
+                    <p className="text-xs font-semibold tracking-[0.25em] text-accent uppercase">
                       Rubrique {String(ci + 1).padStart(2, "0")} — {posts.length} articles
                     </p>
                     <h2 className="font-display mt-2 text-3xl font-bold sm:text-4xl">
                       {cat.nameFr}
                     </h2>
-                    <p className="mt-2 max-w-xl text-sm leading-relaxed text-smoke">
+                    <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
                       {cat.introFr}
                     </p>
                   </div>
                   <Link
                     href={`/category/${cat.slug}/`}
-                    className="border border-ink px-5 py-3 text-xs font-semibold tracking-[0.25em] uppercase transition-colors hover:bg-oxblood hover:text-paper"
+                    className="border border-ink px-5 py-3 text-xs font-semibold tracking-[0.25em] uppercase transition-colors hover:bg-accent hover:text-paper"
                   >
                     Tout voir
                   </Link>

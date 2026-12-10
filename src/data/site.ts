@@ -111,6 +111,5 @@ export const STATIC_PAGES = [
   { slug: "collaborations", href: "/collaborations/" },
   { slug: "contact", href: "/contact/" },
   { slug: "privacy-policy", href: "/privacy-policy/" },
-  { slug: "blog", href: "/blog/" },
   { slug: "authors", href: "/authors/" },
 ] as const;

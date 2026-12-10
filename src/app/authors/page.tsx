@@ -17,11 +17,11 @@ export default function AuthorsPage() {
   return (
     <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10 lg:py-24">
       <header className="border-b border-ink pb-8">
-        <p className="text-xs font-semibold tracking-[0.25em] text-oxblood uppercase">
+        <p className="text-xs font-semibold tracking-[0.25em] text-accent uppercase">
           Auteurs
         </p>
         <h1 className="font-display mt-3 text-4xl font-black sm:text-5xl">Khim Asriel</h1>
-        <p className="mt-4 max-w-2xl leading-relaxed text-smoke">
+        <p className="mt-4 max-w-2xl leading-relaxed text-muted">
           Rédactrice d’Eklipse Magazine — auteure de {posts.length} articles :
           défilés, adresses, hôtels et destinations, de Paris à Marrakech, de
           Dublin à Doha.

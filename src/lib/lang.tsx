@@ -21,7 +21,6 @@ const STRINGS: Record<string, { fr: string; en: string }> = {
   menu: { fr: "Menu", en: "Menu" },
   close: { fr: "Fermer", en: "Close" },
   home: { fr: "Accueil", en: "Home" },
-  blog: { fr: "Blog", en: "Blog" },
   about: { fr: "À propos", en: "About" },
   collaborations: { fr: "Collaborations", en: "Collaborations" },
   contact: { fr: "Contact", en: "Contact" },
@@ -96,10 +95,6 @@ const STRINGS: Record<string, { fr: string; en: string }> = {
   },
   heroCta: { fr: "Lire le récit", en: "Read the story" },
   heroScroll: { fr: "Défiler", en: "Scroll" },
-  eclipseAlt: {
-    fr: "Éclipse — le disque noir traverse la page blanche",
-    en: "Eclipse — the black disc crosses the white page",
-  },
 };
 
 const LangContext = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({
